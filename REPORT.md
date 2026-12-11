@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Draft updated 29 November 2026. This report records the verified local development milestone. Cloud deployment and the remaining assessment demonstrations are pending.
+Draft updated 11 December 2026. This report records the verified local development milestone and GitHub release history. Cloud deployment and the remaining assessment demonstrations are pending because no cloud account credentials or local cloud tooling are available in the execution environment.
 
 Student Michael Bryan Mandey
 
@@ -8,7 +8,7 @@ Student ID S26078853
 
 Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Current baseline commit e98597b. Final tag pending until the cloud implementation and evidence are complete.
+Current baseline commit 67c038e. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published.
 
 Cloud track pending selection and account access.
 
@@ -44,7 +44,7 @@ The local Docker image includes an HTTP health check. Operational backup, restor
 
 Template source https://github.com/weeebdev-edu/css4003-final-project at commit 8d2f9d69b56be7757c4ef9e8d60e8b980e6f7dea.
 
-The local project contains the template and student identity configuration. Public repository creation is awaiting approval to publish the identifying data in its description. Branch protection, merged PRs, Releases, CHANGELOG and a full-history gitleaks result are pending. The repository URL and final commit will be recorded after verification.
+The local project contains the template and student identity configuration. Branch protection, the required merged PR history and a full-history gitleaks result are pending. CHANGELOG and the repository URL are present.
 
 ## 4 Cloud and network
 
