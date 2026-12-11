@@ -1,0 +1,15 @@
+Local verification on 2026-11-29 Asia/Qyzylorda
+Template commit 8d2f9d69b56be7757c4ef9e8d60e8b980e6f7dea
+GET /healthz
+{"status":"ok"}
+GET /readyz
+{"ready":true,"checks":{"db":true,"storage":true}}
+GET /info
+{"app":"campus-app","owner":"Michael Bryan Mandey (S26078853)","version":"dev","git_sha":"","hostname":"494dec80bf91","db_engine":"postgresql","storage_backend":"local","analytics":false}
+NAME                            IMAGE            COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+bryan-devops-final-app-1        campus-app:dev   "uvicorn app.main:ap…"   app        14 minutes ago   Up 14 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+bryan-devops-final-postgres-1   postgres:17.6    "docker-entrypoint.s…"   postgres   14 minutes ago   Up 14 minutes (healthy)   5432/tcp
+
+uid=10001(app) gid=10001(app) groups=10001(app)
+
+Image bytes 449875280
