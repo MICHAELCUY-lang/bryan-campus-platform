@@ -6,9 +6,9 @@ Student Michael Bryan Mandey
 
 Student ID S26078853
 
-Repository pending creation. Proposed name bryan-campus-platform under MICHAELCUY-lang.
+Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Final commit and final tag pending.
+Current baseline commit e98597b. Final tag pending until the cloud implementation and evidence are complete.
 
 Cloud track pending selection and account access.
 
