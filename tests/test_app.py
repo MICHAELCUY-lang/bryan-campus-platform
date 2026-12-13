@@ -45,6 +45,18 @@ def test_items_crud(client):
     assert client.get(f"/api/items/{item_id}").status_code == 404
 
 
+def test_podcast_episode_fields(client):
+    response = client.post(
+        "/api/episodes",
+        json={"title": "Episode 1", "description": "Show notes", "podcast_title": "Campus Voices", "episode_number": 1},
+    )
+    assert response.status_code == 201
+    episode = response.json()
+    assert episode["podcast_title"] == "Campus Voices"
+    assert episode["episode_number"] == 1
+    assert client.get(f"/api/episodes/{episode['id']}").json()["title"] == "Episode 1"
+
+
 def test_attachment_roundtrip(client):
     item_id = client.post("/api/items", json={"title": "with file"}).json()["id"]
     r = client.post(f"/api/items/{item_id}/attachment", files={"file": ("a.txt", b"hello", "text/plain")})

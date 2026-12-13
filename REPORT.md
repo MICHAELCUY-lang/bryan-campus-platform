@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Draft updated 13 December 2026. This report records the verified local development milestone and GitHub release history. Cloud deployment and the remaining assessment demonstrations are pending because no cloud account credentials or local cloud tooling are available in the execution environment.
+Draft updated 13 December 2026. This report records the verified local baseline, GitHub Releases, AWS network and two-node k3s cluster. The application and remaining assessment demonstrations are still being deployed.
 
 Student Michael Bryan Mandey
 
@@ -10,7 +10,7 @@ Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
 Current baseline commit 67c038e. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published.
 
-Cloud track: AWS is the prepared implementation target. Account access and an applied deployment are pending.
+Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network and two-node k3s cluster applied on 13 December 2026. Application deployment remains pending.
 
 Demo video pending recording. Local application URL http://localhost:8000. Public deployment URL pending.
 
@@ -20,20 +20,20 @@ The instructor's personal variant image supplied by the student specifies the fo
 
 | Field | My value | Applied in / verification status |
 |---|---|---|
-| theme | Podcast episodes | `.env.example`, `k8s/configmap.yaml`; episode-specific API fields pending |
-| resource_prefix | `dv-mandey-michaelbrya-1364` | `terraform/variables.tf`, `k8s/`; not applied in cloud |
-| vpc_cidr | `10.137.0.0/16` | `terraform/variables.tf`; not applied |
+| theme | Podcast episodes | `app/db.py`, `/api/episodes`, `.env.example`, `k8s/configmap.yaml` |
+| resource_prefix | `dv-mandey-michaelbrya-1364` | `terraform/variables.tf`, `k8s/`, cloud resources in `docs/evidence/cloud-nodes.txt` |
+| vpc_cidr | `10.137.0.0/16` | `terraform/variables.tf`, applied VPC in `docs/evidence/cloud-nodes.txt` |
 | db_engine | `mysql` | `.env.example`, `compose.yaml`, `ops/backup.sh`, `ops/restore.sh`; live MySQL verification pending |
 | clickhouse_required | `no` | Analytics disabled unless `CLICKHOUSE_URL` is explicitly supplied |
-| cluster | `k3s-2-nodes` | Server and agent VM provisioning pending |
+| cluster | `k3s-2-nodes` | Both nodes Ready; `docs/evidence/cloud-nodes.txt` |
 | logging_stack | `loki-alloy` | Installation and log query pending |
 | password_min_length | `13` | `app/config.py`, `app/sql/mysql_roles.sql`, `ops/password_policy_check.py` |
 | password_require_symbol | `no` | `app/security.py`, `.env.example`, `k8s/configmap.yaml`; MySQL policy LOW |
 | hpa_cpu_target | `60` | `k8s/hpa.yaml`; scale test pending |
 | alert_error_rate_pct | `2` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
 | alert_p95_ms | `600` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
-| backup_cron_utc | `31 5 * * *` | Backup CronJob pending |
-| backup_retention_days | `30` | `terraform/variables.tf`; bucket lifecycle not applied |
+| backup_cron_utc | `31 5 * * *` | `k8s/backup-cronjob.yaml`; cloud run pending |
+| backup_retention_days | `30` | S3 lifecycle applied; `docs/evidence/cloud-nodes.txt` |
 
 ## 1 Architecture
 
@@ -45,7 +45,7 @@ Evidence compose.yaml, Dockerfile and docs/evidence/local-runtime.txt.
 
 ## 2 Linux operations
 
-The local Docker image includes an HTTP health check. MySQL backup and restore scripts and a healthcheck script are present. Scheduled jobs, object-storage transfer and automated VM bootstrap remain pending; no successful cloud backup or restore is claimed.
+The local Docker image includes an HTTP health check. MySQL backup and restore scripts and a healthcheck script are present. A backup CronJob has the required schedule. Automated VM bootstrap scripts are in `terraform/cloud-init`; the first run failed because Ubuntu's apt repository did not provide `awscli`, and both nodes were recovered through SSM after the script was corrected. A backup run and restore test remain pending.
 
 ## 3 Git workflow
 
@@ -55,7 +55,7 @@ The local project contains the template and student identity configuration. Bran
 
 ## 4 Cloud and network
 
-Cloud account, VPC, subnet CIDR, firewall rules and VM identities are pending. The local PostgreSQL container exposes port 5432 within the Compose network. A failed external connection to the production database and evidence of workload identity are still required.
+AWS Learner Lab account 470415945184 contains VPC `vpc-0f3fbc378ca577dc0` with CIDR `10.137.0.0/16`, public and private subnets, and server/agent EC2 instances with `LabInstanceProfile`. The private agent has no public IP. Security group permits public 80/443 and internal VPC traffic. Database reachability proof awaits MySQL deployment. See `docs/evidence/cloud-nodes.txt`.
 
 ## 5 Docker and registry
 
@@ -67,13 +67,13 @@ Evidence Dockerfile, compose.yaml and docs/evidence/local-runtime.txt.
 
 ## 6 Orchestration
 
-Kubernetes deployment is pending. Required evidence includes nodes, at least two app replicas, probes, resource requests and limits, Service, Ingress, HPA scaling, ConfigMaps, Secrets, database persistence, rolling update and rollback. A node failure drill will be recorded if required for the selected cluster.
+The two-node k3s cluster is running with both nodes Ready (`docs/evidence/cloud-nodes.txt`). Application and MySQL manifests are prepared but not yet applied. Remaining evidence includes two app replicas, HPA scaling, backup, node failure drill, rolling update and rollback.
 
 ## 7 Database roles policy and backups
 
-The personal variant requires self-hosted MySQL. The Compose configuration and MySQL backup and restore scripts now target MySQL, but a live MySQL run is not yet verified because the Docker daemon is unavailable. Earlier PostgreSQL smoke tests are historical baseline evidence only. Automated SQLite tests cover CRUD, attachment transfer and password checks.
+The personal variant requires self-hosted MySQL. Compose, schema SQL, StatefulSet and backup/restore scripts target MySQL. Live MySQL behavior and privileges are not yet verified. Earlier PostgreSQL smoke tests are historical baseline evidence only. Automated SQLite tests cover CRUD, episode fields, attachment transfer and password checks.
 
-The MySQL roles SQL specifies admin, app_rw and app_ro grants and validate_password length 13 with no symbol requirement. Its placeholders must be replaced securely at deployment. Actual privilege tests, scheduled object-storage backups, 30-day retention verification and a restore demonstration remain pending. ClickHouse is not required for this variant.
+The MySQL roles SQL specifies admin, app_rw and app_ro grants and validate_password length 13 with no symbol requirement. Its placeholders must be replaced securely at deployment. S3 lifecycle for `mysql/` was applied and queried: 30-day expiration. Actual privilege tests, backup upload and restore demonstration remain pending. ClickHouse is not required.
 
 Evidence compose.yaml, app/sql, tests/test_app.py and docs/evidence/local-tests.txt.
 
@@ -107,7 +107,7 @@ The template workflow .github/workflows/ci.yml contains lint, formatter and pyte
 
 ## 13 Infrastructure as code
 
-Terraform implementation, documented variables and outputs, state storage, a clean post-apply plan and destroy followed by apply evidence are pending cloud selection and implementation.
+Terraform applied the VPC, subnets, routes, NAT, security group, two VMs, ECR, S3 and an SSM placeholder. Learner Lab denies `s3:GetBucketObjectLockConfiguration`, so the first apply halted after creating the bucket; the remaining S3 configuration was applied with `-refresh=false`. State is local and excluded from git. A clean normal refresh plan and destroy/reapply proof are pending.
 
 ## 14 Decisions
 
@@ -115,7 +115,7 @@ Four ADR files are present in docs/adr. Their production decisions must be revis
 
 ## 15 Cost and teardown
 
-Cloud cost estimation and a pricing calculator link are pending selection of the cloud architecture. Cloud teardown evidence is pending. Local application and database containers remain running for development.
+The live design uses two t3.medium instances and one NAT gateway. Base on-demand compute plus NAT is approximately USD 0.13 per hour before EBS, public IP, data processing and storage. See AWS pricing links in the README. Cloud teardown evidence is pending; resources are currently running and accumulating Learner Lab charges.
 
 ## 16 Reflection
 

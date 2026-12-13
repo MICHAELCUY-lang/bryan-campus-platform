@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dv-mandey-michaelbrya-1364-mysql-backup
+  namespace: dv-mandey-michaelbrya-1364
+spec:
+  schedule: "31 5 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          volumes: [{ name: dump, emptyDir: {} }]
+          initContainers:
+            - name: dump
+              image: mysql:8.4.6
+              env:
+                - name: MYSQL_PWD
+                  valueFrom: { secretKeyRef: { name: dv-mandey-michaelbrya-1364-app-secrets, key: BACKUP_PASSWORD } }
+              command: [sh, -ec]
+              args:
+                - >-
+                  mysqldump --single-transaction --set-gtid-purged=OFF --no-tablespaces
+                  -h dv-mandey-michaelbrya-1364-mysql -u backup campus
+                  > /dump/campus.sql && test -s /dump/campus.sql
+              volumeMounts: [{ name: dump, mountPath: /dump }]
+          containers:
+            - name: upload
+              image: public.ecr.aws/aws-cli/aws-cli:2.31.13
+              env:
+                - name: BACKUP_BUCKET
+                  valueFrom: { configMapKeyRef: { name: dv-mandey-michaelbrya-1364-app-config, key: BACKUP_BUCKET } }
+              command: [sh, -ec]
+              args:
+                - >-
+                  aws s3 cp /dump/campus.sql
+                  "s3://${BACKUP_BUCKET}/mysql/$(date -u +%Y%m%dT%H%M%SZ).sql"
+              volumeMounts: [{ name: dump, mountPath: /dump }]
