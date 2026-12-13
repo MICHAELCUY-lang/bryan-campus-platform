@@ -1,8 +1,8 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: campus-app
-  namespace: campus
+  name: dv-mandey-michaelbrya-1364-app
+  namespace: dv-mandey-michaelbrya-1364
 spec:
   rules:
     - http:
@@ -10,4 +10,4 @@ spec:
           - path: /
             pathType: Prefix
             backend:
-              service: { name: campus-app, port: { number: 80 } }
+              service: { name: dv-mandey-michaelbrya-1364-app, port: { number: 80 } }

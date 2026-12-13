@@ -15,12 +15,11 @@ if [[ ! -s "$backup" ]]; then
   echo "Backup file is missing or empty: $backup" >&2
   exit 1
 fi
-: "${PGHOST:=postgres}"
-: "${PGPORT:=5432}"
-: "${PGDATABASE:=campus}"
-: "${PGUSER:=app_rw}"
-: "${PGPASSWORD:?PGPASSWORD must be set}"
-pg_restore --clean --if-exists --no-owner \
-  --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" \
-  --dbname "$PGDATABASE" "$backup"
-echo "Restore completed from $backup"
+: "${MYSQL_HOST:=dv-mandey-michaelbrya-1364-mysql}"
+: "${MYSQL_PORT:=3306}"
+: "${MYSQL_DATABASE:=campus}"
+: "${MYSQL_USER:=admin}"
+: "${MYSQL_PWD:?MYSQL_PWD must be set}"
+mysql --host="$MYSQL_HOST" --port="$MYSQL_PORT" --user="$MYSQL_USER" \
+  "$MYSQL_DATABASE" < "$backup"
+echo "MySQL restore completed from $backup"

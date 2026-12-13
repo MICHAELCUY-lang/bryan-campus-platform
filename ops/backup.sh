@@ -12,12 +12,13 @@ fi
 
 output="$1"
 mkdir -p "$(dirname "$output")"
-: "${PGHOST:=postgres}"
-: "${PGPORT:=5432}"
-: "${PGDATABASE:=campus}"
-: "${PGUSER:=app_rw}"
-: "${PGPASSWORD:?PGPASSWORD must be set}"
-pg_dump --format=custom --no-owner --file "$output" \
-  --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" "$PGDATABASE"
+: "${MYSQL_HOST:=dv-mandey-michaelbrya-1364-mysql}"
+: "${MYSQL_PORT:=3306}"
+: "${MYSQL_DATABASE:=campus}"
+: "${MYSQL_USER:=backup}"
+: "${MYSQL_PWD:?MYSQL_PWD must be set}"
+mysqldump --single-transaction --set-gtid-purged=OFF --no-tablespaces \
+  --host="$MYSQL_HOST" --port="$MYSQL_PORT" --user="$MYSQL_USER" \
+  "$MYSQL_DATABASE" > "$output"
 test -s "$output"
-echo "Backup written to $output"
+echo "MySQL backup written to $output"

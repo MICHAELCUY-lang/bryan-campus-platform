@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Draft updated 11 December 2026. This report records the verified local development milestone and GitHub release history. Cloud deployment and the remaining assessment demonstrations are pending because no cloud account credentials or local cloud tooling are available in the execution environment.
+Draft updated 13 December 2026. This report records the verified local development milestone and GitHub release history. Cloud deployment and the remaining assessment demonstrations are pending because no cloud account credentials or local cloud tooling are available in the execution environment.
 
 Student Michael Bryan Mandey
 
@@ -10,35 +10,42 @@ Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
 Current baseline commit 67c038e. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published.
 
-Cloud track pending selection and account access.
+Cloud track: AWS is the prepared implementation target. Account access and an applied deployment are pending.
 
 Demo video pending recording. Local application URL http://localhost:8000. Public deployment URL pending.
 
 ## 0 My variant
 
-The student reported that the instructor permitted proceeding to the next step. Personal variant parameters remain unassigned in this draft. Local defaults are recorded below as implementation facts.
+The instructor's personal variant image supplied by the student specifies the following values. Configuration in git is identified separately from live cloud evidence.
 
-- theme and resource_prefix pending confirmation
-- vpc_cidr pending cloud configuration
-- db_engine PostgreSQL 17.6 used for local development
-- clickhouse_required pending confirmation and analytics currently disabled
-- cluster and logging_stack pending cloud implementation
-- password_min_length local default 12
-- password_require_symbol pending confirmation against the final policy
-- hpa_cpu_target, alert_error_rate_pct and alert_p95_ms pending
-- backup_cron_utc and backup_retention_days pending
+| Field | My value | Applied in / verification status |
+|---|---|---|
+| theme | Podcast episodes | `.env.example`, `k8s/configmap.yaml`; episode-specific API fields pending |
+| resource_prefix | `dv-mandey-michaelbrya-1364` | `terraform/variables.tf`, `k8s/`; not applied in cloud |
+| vpc_cidr | `10.137.0.0/16` | `terraform/variables.tf`; not applied |
+| db_engine | `mysql` | `.env.example`, `compose.yaml`, `ops/backup.sh`, `ops/restore.sh`; live MySQL verification pending |
+| clickhouse_required | `no` | Analytics disabled unless `CLICKHOUSE_URL` is explicitly supplied |
+| cluster | `k3s-2-nodes` | Server and agent VM provisioning pending |
+| logging_stack | `loki-alloy` | Installation and log query pending |
+| password_min_length | `13` | `app/config.py`, `app/sql/mysql_roles.sql`, `ops/password_policy_check.py` |
+| password_require_symbol | `no` | `app/security.py`, `.env.example`, `k8s/configmap.yaml`; MySQL policy LOW |
+| hpa_cpu_target | `60` | `k8s/hpa.yaml`; scale test pending |
+| alert_error_rate_pct | `2` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
+| alert_p95_ms | `600` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
+| backup_cron_utc | `31 5 * * *` | Backup CronJob pending |
+| backup_retention_days | `30` | `terraform/variables.tf`; bucket lifecycle not applied |
 
 ## 1 Architecture
 
-The local service runs as a FastAPI container built from the instructor's template. Requests enter through host port 8000 and reach the application container. The application connects to PostgreSQL on the Compose network and stores attachments in a Docker volume. PostgreSQL has a persistent named volume and its port is internal to Compose. The production diagram will be added after the cloud topology is implemented.
+The local service runs as a FastAPI container built from the instructor's template. The variant configuration targets MySQL in Compose; the earlier local runtime evidence was obtained with PostgreSQL and cannot substantiate a MySQL run. MySQL has a persistent named volume and its port is internal to Compose. The production diagram will be added after the cloud topology is implemented.
 
-Local request path Browser or API client -> host port 8000 -> FastAPI -> PostgreSQL and uploads volume.
+Planned local request path: Browser or API client -> host port 8000 -> FastAPI -> MySQL and uploads volume.
 
 Evidence compose.yaml, Dockerfile and docs/evidence/local-runtime.txt.
 
 ## 2 Linux operations
 
-The local Docker image includes an HTTP health check. Operational backup, restore and healthcheck scripts, scheduled jobs and automated VM bootstrap are pending implementation. Linux operations evidence will include successful runs and failure exit codes.
+The local Docker image includes an HTTP health check. MySQL backup and restore scripts and a healthcheck script are present. Scheduled jobs, object-storage transfer and automated VM bootstrap remain pending; no successful cloud backup or restore is claimed.
 
 ## 3 Git workflow
 
@@ -64,9 +71,9 @@ Kubernetes deployment is pending. Required evidence includes nodes, at least two
 
 ## 7 Database roles policy and backups
 
-PostgreSQL 17.6 runs in the local postgres container. Its data is persisted in the bryan-devops-final_pgdata Docker volume. Local API create, read and update operations succeeded. The application password checker rejected a weak input and accepted a strong input during the initial smoke test. The existing automated suite also covers CRUD, attachment transfer and password checks.
+The personal variant requires self-hosted MySQL. The Compose configuration and MySQL backup and restore scripts now target MySQL, but a live MySQL run is not yet verified because the Docker daemon is unavailable. Earlier PostgreSQL smoke tests are historical baseline evidence only. Automated SQLite tests cover CRUD, attachment transfer and password checks.
 
-Separate production admin, app_rw and app_ro privileges, database password enforcement, scheduled object-storage backups, retention and a destructive restore demonstration are pending. The Compose initialization role requires further hardening for production. ClickHouse remains subject to the instructor's configuration requirements.
+The MySQL roles SQL specifies admin, app_rw and app_ro grants and validate_password length 13 with no symbol requirement. Its placeholders must be replaced securely at deployment. Actual privilege tests, scheduled object-storage backups, 30-day retention verification and a restore demonstration remain pending. ClickHouse is not required for this variant.
 
 Evidence compose.yaml, app/sql, tests/test_app.py and docs/evidence/local-tests.txt.
 
@@ -86,7 +93,7 @@ Evidence docs/evidence/local-tests.txt, docs/evidence/local-lint.txt and docs/ev
 
 ## 10 Monitoring
 
-The local /metrics endpoint returned HTTP 200 during the smoke test. Prometheus and Grafana example configurations are present under deploy/local. Running and verifying the monitoring stack, app/node/database targets, an exported dashboard and three alert rules including an intentionally triggered alert are pending.
+The local /metrics endpoint returned HTTP 200 during the earlier smoke test. Prometheus and Grafana example configurations are present under deploy/local. Three local alert rules are now configured for error rate above 2%, p95 above 600 ms and database down. Running and verifying the monitoring stack, app/node/database targets and an intentionally triggered alert are pending.
 
 ## 11 Logging
 
@@ -104,7 +111,7 @@ Terraform implementation, documented variables and outputs, state storage, a cle
 
 ## 14 Decisions
 
-Four ADRs remain to be written after the production decisions are made. Topics to resolve include cluster topology, logging, secret delivery and backup strategy. PostgreSQL is currently the default provided by the local template.
+Four ADR files are present in docs/adr. Their production decisions must be revised and validated against this MySQL, two-node k3s and Loki/Alloy variant before submission.
 
 ## 15 Cost and teardown
 
