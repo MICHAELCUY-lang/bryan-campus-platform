@@ -139,6 +139,7 @@ resource "aws_instance" "server" {
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.k3s.id]
   iam_instance_profile   = var.instance_profile
+  metadata_options { http_tokens = "required" }
   user_data = templatefile("${path.module}/cloud-init/server.sh.tftpl", {
     region          = var.aws_region
     token_parameter = "/${var.resource_prefix}/k3s-token"
@@ -157,6 +158,7 @@ resource "aws_instance" "agent" {
   subnet_id              = aws_subnet.private.id
   vpc_security_group_ids = [aws_security_group.k3s.id]
   iam_instance_profile   = var.instance_profile
+  metadata_options { http_tokens = "required" }
   user_data = templatefile("${path.module}/cloud-init/agent.sh.tftpl", {
     region            = var.aws_region
     token_parameter   = "/${var.resource_prefix}/k3s-token"

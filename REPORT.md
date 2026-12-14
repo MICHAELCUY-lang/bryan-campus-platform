@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Draft updated 14 December 2026. This report records evidence verified in AWS Learner Lab on 13 December. The temporary lab credentials expired overnight; the public URL requires a resumed session.
+Draft updated 14 December 2026. This report records evidence verified in AWS Learner Lab on 13-14 December.
 
 Student Michael Bryan Mandey
 
@@ -10,9 +10,9 @@ Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
 Deployment image commit `9c863cb`. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published. Draft PR: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2.
 
-Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus and Loki were applied on 13 December 2026.
+Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
-Demo video pending student recording. Public deployment URL last verified on 13 December: http://54.157.50.227. It timed out after the lab session expired and must be checked again when the session resumes.
+Demo video pending student recording. Public deployment URL verified on 14 December: http://52.23.188.222. The address can change after a lab restart.
 
 ## 0 My variant
 
@@ -26,7 +26,7 @@ The instructor's personal variant image supplied by the student specifies the fo
 | db_engine | `mysql` | `/info` and `docs/evidence/cloud-app-backup.txt`; MySQL StatefulSet live |
 | clickhouse_required | `no` | Analytics disabled unless `CLICKHOUSE_URL` is explicitly supplied |
 | cluster | `k3s-2-nodes` | Both nodes Ready; `docs/evidence/cloud-nodes.txt` |
-| logging_stack | `loki-alloy` | Loki installed via `deploy/k8s/loki-values.yaml`; Alloy and query pending |
+| logging_stack | `loki-alloy` | Both installed; request ID query in `docs/evidence/cloud-observability.txt` |
 | password_min_length | `13` | `app/config.py`, `app/sql/mysql_roles.sql`, `ops/password_policy_check.py` |
 | password_require_symbol | `no` | `app/security.py`, `.env.example`, `k8s/configmap.yaml`; MySQL policy LOW |
 | hpa_cpu_target | `60` | `k8s/hpa.yaml`; scale test pending |
@@ -37,7 +37,7 @@ The instructor's personal variant image supplied by the student specifies the fo
 
 ## 1 Architecture
 
-The deployed architecture is diagrammed in README.md. Traefik on the public server routes to two FastAPI pods on different nodes. The pods use an internal MySQL StatefulSet and S3 for attachments. Both VMs use LabInstanceProfile, and the private agent has no public IP. Prometheus and Loki run in the cluster; Grafana and Alloy remain to be completed.
+The deployed architecture is diagrammed in README.md. Traefik on the public server routes to two FastAPI pods on different nodes. The pods use an internal MySQL StatefulSet and S3 for attachments. Both VMs use LabInstanceProfile, and the private agent has no public IP. Prometheus, Loki, Alloy and Grafana run in the cluster.
 
 Request path: user -> public server port 80 -> Traefik -> FastAPI replicas -> internal MySQL and S3.
 
@@ -79,7 +79,7 @@ Evidence compose.yaml, app/sql, tests/test_app.py and docs/evidence/local-tests.
 
 ## 8 Secret management
 
-Six secrets were generated in SSM SecureString and synced to a Kubernetes Secret by `ops/setup_secrets.py`. A short-lived ECR registry token was synced into an imagePullSecret. Instance roles supply AWS permissions to nodes; no static AWS keys were placed in pods. Rotation, image history review and full-history secret scan remain pending.
+Six application secrets were generated in SSM SecureString and synced to a Kubernetes Secret by `ops/setup_secrets.py`. A short-lived ECR registry token was synced into an imagePullSecret. Instance roles supply AWS permissions to nodes; no static AWS keys were placed in pods. The Grafana admin credential was rotated in SSM, the Kubernetes Secret and Grafana's database; authenticated dashboard search succeeded afterward. Image history review remains pending. GitHub gitleaks scan passed on PR #2.
 
 Evidence .gitignore and app/config.py. Secret values are omitted from this report and evidence files.
 
@@ -87,23 +87,23 @@ Evidence .gitignore and app/config.py. Secret values are omitted from this repor
 
 Ruff checks passed and the application test suite passed nine tests locally. One upstream TestClient deprecation warning was reported.
 
-Blocking CI gates for gitleaks, Trivy HIGH and CRITICAL findings, dependency audit, IaC scanning and password policy are pending. A PR blocked by a gate and the corrective commit will be linked here. Accepted security exceptions have not been assessed.
+GitHub Actions run on PR #2 passed gitleaks, dependency audit, password policy, lint, tests and Docker build. Trivy then blocked the PR on image and IaC findings. IMDSv2 was enabled on both live instances and in Terraform; the app now uses a read-only root filesystem and a rolling update passed. `docs/security-exceptions.md` records the remaining lab-specific findings and `.trivyignore` identifies their rule IDs. The corrected Trivy run is pending.
 
 Evidence docs/evidence/local-tests.txt, docs/evidence/local-lint.txt and docs/evidence/local-format.txt.
 
 ## 10 Monitoring
 
-Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. The three variant alert rules are in `deploy/k8s/prometheus-values.yaml` but have not yet been applied to the chart. MySQL exporter, Grafana dashboard and a deliberately fired alert remain pending.
+Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. On 14 December the three variant alert rules were applied and the API showed all three healthy and inactive. Grafana chart 10.5.15 and the Podcast Episodes Operations dashboard were installed; its API search returned the dashboard UID. MySQL exporter and a deliberately fired alert remain pending. Evidence: `docs/evidence/cloud-observability.txt`.
 
 ## 11 Logging
 
-The application emits JSON request logs with `request_id`. Loki chart 7.7.0 was installed in single-binary mode with a persistent volume and seven-day retention configuration. Alloy collection and a query tracing one request ID remain pending.
+The application emits JSON request logs with `request_id`. Loki chart 7.7.0 was installed in single-binary mode with a persistent volume and seven-day retention configuration. Alloy DaemonSet pods were Ready on both nodes. A public GET request returned request ID `9cd81c84ebdc4445`, and Loki returned the matching JSON log line. Evidence: `docs/evidence/cloud-observability.txt`.
 
-Evidence app/logs.py and app/main.py. Configuration inspection is the current evidence for this section.
+Evidence app/logs.py, app/main.py and `docs/evidence/cloud-observability.txt`.
 
 ## 12 CI and CD
 
-The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks. These checks passed locally. Verified GitHub runs, build and publish stages, deployment on main, approved release deployment, cloud authentication and a rollback workflow are pending.
+The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks; GitHub Actions reported success for commit `15588ae`. The new `security-gates` workflow has passed gitleaks, dependency audit, password policy and Docker build, but Trivy blocked the run pending the recorded exceptions. Image publish, deployment on main, approved release deployment, cloud authentication and a rollback workflow are pending.
 
 ## 13 Infrastructure as code
 

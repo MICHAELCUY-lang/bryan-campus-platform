@@ -19,6 +19,10 @@ spec:
       containers:
         - name: app
           image: REPLACE_REGISTRY/dv-mandey-michaelbrya-1364-app:REPLACE_GIT_SHA
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
           ports: [{ name: http, containerPort: 8000 }]
           envFrom:
             - configMapRef: { name: dv-mandey-michaelbrya-1364-app-config }

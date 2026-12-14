@@ -1,0 +1,25 @@
+Observed 2026-12-14 in AWS Learner Lab, account 470415945184, us-east-1.
+
+Grafana Alloy release podcast-alloy 1.16.1 deployed as a DaemonSet. Both pods
+were 2/2 Running, one on podcast-server and one on podcast-agent.
+
+Prometheus release podcast-prom chart 31.2.0 upgraded to revision 2. Its
+/api/v1/rules endpoint reported group podcast-variant with healthy rules:
+PodcastErrorRateHigh at 2 percent for 5m; PodcastP95LatencyHigh at 600ms for
+5m; PodcastDatabaseDown at db_up == 0 for 2m. All were inactive during the
+healthy observation. This is rule-loading evidence, not a firing test.
+
+Public GET http://52.23.188.222/api/episodes returned 200 and
+X-Request-ID: 9cd81c84ebdc4445. Loki query
+{namespace="dv-mandey-michaelbrya-1364"} |= "9cd81c84ebdc4445"
+returned one application JSON line with the same request_id, GET path,
+status 200 and duration_ms 16.7. This verifies Alloy -> Loki ingestion.
+
+Grafana release podcast-grafana chart 10.5.15 deployed with Prometheus and
+Loki data sources. Grafana API /api/search?query=Podcast returned
+('Podcast Episodes Operations', 'podcast-operations'), verifying dashboard
+import. Admin password is in SSM SecureString and Kubernetes Secret; it is
+not included in the repository or this evidence.
+
+Public IP may change when Learner Lab restarts. Use current EC2 output before
+the student records the video.
