@@ -15,6 +15,10 @@ credential from SSM synced to a Kubernetes Secret. Its /metrics returned
 target with value 1 and job kubernetes-pods. This completes app, node and DB
 scraping evidence.
 
+The scheduled MySQL CronJob produced S3 object
+mysql/20261214T055818Z.sql (2351 bytes). Two older manual dump objects and
+the successful delete-and-restore proof are in cloud-app-backup.txt.
+
 Public GET http://52.23.188.222/api/episodes returned 200 and
 X-Request-ID: 9cd81c84ebdc4445. Loki query
 {namespace="dv-mandey-michaelbrya-1364"} |= "9cd81c84ebdc4445"
