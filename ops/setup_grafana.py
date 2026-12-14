@@ -42,7 +42,7 @@ def main() -> None:
     ]
     if args.rotate:
         commands.append(
-            'kubectl -n monitoring exec deployment/podcast-grafana -- grafana cli '
+            "kubectl -n monitoring exec deployment/podcast-grafana -- grafana cli "
             '--homepath /usr/share/grafana admin reset-admin-password "$password" >/dev/null'
         )
     commands += [
