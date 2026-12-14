@@ -8,7 +8,7 @@ Student ID S26078853
 
 Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Current deployment: ECR image `v1.0.1` from main commit `28920f4b923519940a354923fa63f84193cf4349`. GitHub releases v0.1.0, v0.2.0, v1.0.0 and v1.0.1 are published. Merged PRs: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2, /pull/3 and /pull/4.
+Approved release deployment verified: ECR image `v1.0.1` from main commit `28920f4b923519940a354923fa63f84193cf4349`. Later main code merges can deploy a newer SHA image. GitHub releases v0.1.0, v0.2.0, v1.0.0 and v1.0.1 are published. Merged PRs: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2, /pull/3 and /pull/4.
 
 Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
@@ -59,7 +59,7 @@ AWS Learner Lab account 470415945184 contains VPC `vpc-0f3fbc378ca577dc0` with C
 
 ## 5 Docker and registry
 
-The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. GitHub Actions built and pushed SHA image `28920f4b923519940a354923fa63f84193cf4349`. The approved release promoted the same manifest to ECR tag `v1.0.1`, digest `sha256:49d0f130979dfcf241a14b1a85daad014809861c28941917fdd31c45c6522ade`. Kubernetes runs this tag, never `latest`.
+The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. GitHub Actions built and pushed SHA image `28920f4b923519940a354923fa63f84193cf4349`. The approved release promoted the same manifest to ECR tag `v1.0.1`, digest `sha256:49d0f130979dfcf241a14b1a85daad014809861c28941917fdd31c45c6522ade`. Kubernetes ran this tag during release verification, never `latest`.
 
 Both local containers reported healthy. GET /healthz returned status ok. GET /readyz reported ready true with database and storage checks true.
 
