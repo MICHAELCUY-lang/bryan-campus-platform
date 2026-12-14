@@ -20,3 +20,6 @@ data/
 *.key
 
 /work/
+outputs/report-preview-*.png
+*.tfplan
+plan.bin

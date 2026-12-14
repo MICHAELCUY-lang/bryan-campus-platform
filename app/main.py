@@ -28,6 +28,8 @@ HOSTNAME = socket.gethostname()
 class ItemIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=5000)
+    podcast_title: str = Field(default="", max_length=200)
+    episode_number: int | None = Field(default=None, ge=1)
 
 
 class ItemOut(ItemIn):
@@ -45,6 +47,8 @@ def to_out(item: Item) -> ItemOut:
         id=item.id,
         title=item.title,
         description=item.description,
+        podcast_title=item.podcast_title,
+        episode_number=item.episode_number,
         created_at=item.created_at.isoformat(),
         attachment_name=item.attachment_name,
     )
@@ -65,7 +69,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        db.create_schema()
+        if settings.db_create_schema:
+            db.create_schema()
         app.state.analytics = Analytics(settings.clickhouse_url, settings.app_owner)
         log.info("started", extra={"event": "startup"})
         log.info("db=%s storage=%s version=%s", settings.db_engine, settings.storage_backend, settings.app_version)
@@ -142,16 +147,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             items_total.set(db.count_items())
         return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
 
-    @app.get("/api/items", response_model=list[ItemOut])
+    @app.get("/api/episodes", response_model=list[ItemOut])
+    @app.get("/api/items", response_model=list[ItemOut], include_in_schema=False)
     def list_items(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
         with db.session() as s:
             rows = s.scalars(select(Item).order_by(Item.id).limit(limit).offset(offset)).all()
             return [to_out(i) for i in rows]
 
-    @app.post("/api/items", response_model=ItemOut, status_code=201)
+    @app.post("/api/episodes", response_model=ItemOut, status_code=201)
+    @app.post("/api/items", response_model=ItemOut, status_code=201, include_in_schema=False)
     def create_item(body: ItemIn):
         with db.session() as s:
-            item = Item(title=body.title, description=body.description)
+            item = Item(
+                title=body.title,
+                description=body.description,
+                podcast_title=body.podcast_title,
+                episode_number=body.episode_number,
+            )
             s.add(item)
             s.commit()
             app.state.analytics.record("create", item.id)
@@ -163,21 +175,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "item not found")
         return item
 
-    @app.get("/api/items/{item_id}", response_model=ItemOut)
+    @app.get("/api/episodes/{item_id}", response_model=ItemOut)
+    @app.get("/api/items/{item_id}", response_model=ItemOut, include_in_schema=False)
     def get_item(item_id: int):
         with db.session() as s:
             return to_out(get_or_404(s, item_id))
 
-    @app.put("/api/items/{item_id}", response_model=ItemOut)
+    @app.put("/api/episodes/{item_id}", response_model=ItemOut)
+    @app.put("/api/items/{item_id}", response_model=ItemOut, include_in_schema=False)
     def update_item(item_id: int, body: ItemIn):
         with db.session() as s:
             item = get_or_404(s, item_id)
             item.title, item.description = body.title, body.description
+            item.podcast_title, item.episode_number = body.podcast_title, body.episode_number
             s.commit()
             app.state.analytics.record("update", item.id)
             return to_out(item)
 
-    @app.delete("/api/items/{item_id}", status_code=204)
+    @app.delete("/api/episodes/{item_id}", status_code=204)
+    @app.delete("/api/items/{item_id}", status_code=204, include_in_schema=False)
     def delete_item(item_id: int):
         with db.session() as s:
             s.delete(get_or_404(s, item_id))
@@ -185,7 +201,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.analytics.record("delete", item_id)
         return Response(status_code=204)
 
-    @app.post("/api/items/{item_id}/attachment", response_model=ItemOut)
+    @app.post("/api/episodes/{item_id}/attachment", response_model=ItemOut)
+    @app.post("/api/items/{item_id}/attachment", response_model=ItemOut, include_in_schema=False)
     async def upload(item_id: int, file: UploadFile):
         data = await file.read()
         if len(data) > 10 * 1024 * 1024:
@@ -200,7 +217,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.analytics.record("attach", item.id)
             return to_out(item)
 
-    @app.get("/api/items/{item_id}/attachment")
+    @app.get("/api/episodes/{item_id}/attachment")
+    @app.get("/api/items/{item_id}/attachment", include_in_schema=False)
     def download(item_id: int):
         with db.session() as s:
             item = get_or_404(s, item_id)
@@ -212,7 +230,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/admin/check-password")
     def password_policy(body: PasswordIn):
-        return check_password(body.password, settings.password_min_length)
+        return check_password(body.password, settings.password_min_length, settings.password_require_symbol)
 
     return app
 

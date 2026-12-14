@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y curl unzip
+curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+unzip -q /tmp/awscliv2.zip -d /tmp
+/tmp/aws/install
+for attempt in $(seq 1 60); do
+  token=$(aws ssm get-parameter --region '${region}' --name '${token_parameter}' \
+    --with-decryption --query Parameter.Value --output text 2>/dev/null) && break
+  sleep 10
+done
+test -n "$${token:-}"
+curl -sfL https://get.k3s.io | K3S_URL='https://${server_private_ip}:6443' K3S_TOKEN="$token" \
+  sh -s - agent --node-name podcast-agent
+unset token

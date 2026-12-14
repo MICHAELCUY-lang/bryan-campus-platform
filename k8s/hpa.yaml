@@ -1,13 +1,13 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: campus-app
-  namespace: campus
+  name: dv-mandey-michaelbrya-1364-app
+  namespace: dv-mandey-michaelbrya-1364
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: campus-app
+    name: dv-mandey-michaelbrya-1364-app
   minReplicas: 2
   maxReplicas: 5
   metrics:

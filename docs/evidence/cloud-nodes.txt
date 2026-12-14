@@ -1,0 +1,18 @@
+AWS Learner Lab account: 470415945184
+Region: us-east-1
+Terraform apply: 24 resources attempted; S3 Object Lock read denied by Learner Lab SCP.
+Terraform apply -refresh=false: 3 remaining S3 configuration resources added, 0 changed, 0 destroyed.
+SSM command: 9a9fabbf-9432-4bcb-85f3-44e310af3104
+
+$ kubectl get nodes -o wide
+NAME             STATUS   ROLES           AGE   VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION           CONTAINER-RUNTIME
+podcast-agent    Ready    <none>          35s   v1.37.3+k3s1   10.137.30.212   <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws (amd64)   containerd://2.3.7-k3s1
+podcast-server   Ready    control-plane   74s   v1.37.3+k3s1   10.137.6.153    <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws (amd64)   containerd://2.3.7-k3s1
+
+VPC: vpc-0f3fbc378ca577dc0, CIDR 10.137.0.0/16
+Public subnet: subnet-0257d801a734f1cd7
+Private subnet: subnet-001cd28a4ffe58137
+Server EC2: i-067f484df4cbb63c7, public IP 3.86.93.230
+Agent EC2: i-0ac235c44e8add43a, no public IP
+Backup bucket: dv-mandey-michaelbrya-1364-backups
+S3 lifecycle GET returned expiration of 30 days on 2026-12-13.

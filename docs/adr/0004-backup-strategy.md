@@ -2,7 +2,7 @@
 
 ## Decision
 
-Database backups will be scheduled to object storage with a lifecycle retention rule defined by the personal variant.
+The MySQL CronJob runs at `31 5 * * *` UTC. An init container writes a consistent mysqldump to a shared temporary volume; an AWS CLI container uploads it to the `mysql/` prefix in S3 using the node instance role. S3 expires that prefix after 30 days. Attachments use a separate prefix and are excluded from the backup expiration rule.
 
 ## Alternatives considered
 
@@ -11,4 +11,4 @@ Database backups will be scheduled to object storage with a lifecycle retention 
 
 ## Why
 
-Object storage supports durable retention and the rubric requires both a scheduled backup and a demonstrated restore.
+S3 survives loss of a k3s node and has an explicit 30-day lifecycle. A manual Job uploaded a dump; an episode was deleted and restored from the latest object. The shared local-path MySQL PVC remains a single-node failure risk, so the restore procedure is the recovery mechanism.

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y curl unzip
+curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+unzip -q /tmp/awscliv2.zip -d /tmp
+/tmp/aws/install
+curl -sfL https://get.k3s.io | sh -s - server --node-name podcast-server --write-kubeconfig-mode 600
+token=$(cat /var/lib/rancher/k3s/server/node-token)
+aws ssm put-parameter --region '${region}' --name '${token_parameter}' \
+  --type SecureString --value "$token" --overwrite
+unset token

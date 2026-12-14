@@ -2,8 +2,7 @@
 # Terraform, a secret manager, a monitoring stack) is your project work.
 #
 #   cp .env.example .env               # then edit the values
-#   docker compose up --build          # app + PostgreSQL
-#   docker compose --profile mysql up --build        (set DB_URL to MySQL in .env)
+#   docker compose up --build          # app + MySQL
 #   docker compose --profile clickhouse up --build   (set CLICKHOUSE_URL in .env)
 #   docker compose --profile monitoring up --build   (Prometheus :9090, Grafana :3000)
 
@@ -19,6 +18,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+        required: false
       mysql:
         condition: service_healthy
         required: false
@@ -40,7 +40,6 @@ services:
       retries: 10
 
   mysql:
-    profiles: ["mysql"]
     image: mysql:8.4.6
     environment:
       MYSQL_DATABASE: campus
@@ -74,6 +73,7 @@ services:
     image: prom/prometheus:v3.5.0
     volumes:
       - ./deploy/local/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/local/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
 

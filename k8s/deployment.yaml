@@ -1,8 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: campus-app
-  namespace: campus
+  name: dv-mandey-michaelbrya-1364-app
+  namespace: dv-mandey-michaelbrya-1364
 spec:
   replicas: 2
   selector:
@@ -11,16 +11,22 @@ spec:
     metadata:
       labels: { app: campus-app }
     spec:
+      imagePullSecrets:
+        - name: dv-mandey-michaelbrya-1364-ecr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
       containers:
         - name: app
-          image: REPLACE_REGISTRY/campus-app:REPLACE_GIT_SHA
+          image: REPLACE_REGISTRY/dv-mandey-michaelbrya-1364-app:REPLACE_GIT_SHA
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
           ports: [{ name: http, containerPort: 8000 }]
           envFrom:
-            - configMapRef: { name: campus-app-config }
-            - secretRef: { name: campus-app-secrets }
+            - configMapRef: { name: dv-mandey-michaelbrya-1364-app-config }
+            - secretRef: { name: dv-mandey-michaelbrya-1364-app-secrets }
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { cpu: 500m, memory: 512Mi }

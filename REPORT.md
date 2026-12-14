@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Draft updated 11 December 2026. This report records the verified local development milestone and GitHub release history. Cloud deployment and the remaining assessment demonstrations are pending because no cloud account credentials or local cloud tooling are available in the execution environment.
+Draft updated 14 December 2026. This report records evidence verified in AWS Learner Lab on 13-14 December.
 
 Student Michael Bryan Mandey
 
@@ -8,51 +8,58 @@ Student ID S26078853
 
 Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Current baseline commit 67c038e. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published.
+Deployment image commit `9c863cb`. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published. Draft PR: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2.
 
-Cloud track pending selection and account access.
+Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
-Demo video pending recording. Local application URL http://localhost:8000. Public deployment URL pending.
+Demo video pending student recording. Public deployment URL verified on 14 December: http://52.23.188.222. The address can change after a lab restart.
 
 ## 0 My variant
 
-The student reported that the instructor permitted proceeding to the next step. Personal variant parameters remain unassigned in this draft. Local defaults are recorded below as implementation facts.
+The instructor's personal variant image supplied by the student specifies the following values. Configuration in git is identified separately from live cloud evidence.
 
-- theme and resource_prefix pending confirmation
-- vpc_cidr pending cloud configuration
-- db_engine PostgreSQL 17.6 used for local development
-- clickhouse_required pending confirmation and analytics currently disabled
-- cluster and logging_stack pending cloud implementation
-- password_min_length local default 12
-- password_require_symbol pending confirmation against the final policy
-- hpa_cpu_target, alert_error_rate_pct and alert_p95_ms pending
-- backup_cron_utc and backup_retention_days pending
+| Field | My value | Applied in / verification status |
+|---|---|---|
+| theme | Podcast episodes | `app/db.py`, `/api/episodes`, `.env.example`, `k8s/configmap.yaml` |
+| resource_prefix | `dv-mandey-michaelbrya-1364` | `terraform/variables.tf`, `k8s/`, cloud resources in `docs/evidence/cloud-nodes.txt` |
+| vpc_cidr | `10.137.0.0/16` | `terraform/variables.tf`, applied VPC in `docs/evidence/cloud-nodes.txt` |
+| db_engine | `mysql` | `/info` and `docs/evidence/cloud-app-backup.txt`; MySQL StatefulSet live |
+| clickhouse_required | `no` | Analytics disabled unless `CLICKHOUSE_URL` is explicitly supplied |
+| cluster | `k3s-2-nodes` | Both nodes Ready; `docs/evidence/cloud-nodes.txt` |
+| logging_stack | `loki-alloy` | Both installed; request ID query in `docs/evidence/cloud-observability.txt` |
+| password_min_length | `13` | `app/config.py`, `app/sql/mysql_roles.sql`, `ops/password_policy_check.py` |
+| password_require_symbol | `no` | `app/security.py`, `.env.example`, `k8s/configmap.yaml`; MySQL policy LOW |
+| hpa_cpu_target | `60` | `k8s/hpa.yaml`; scale test pending |
+| alert_error_rate_pct | `2` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
+| alert_p95_ms | `600` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
+| backup_cron_utc | `31 5 * * *` | `k8s/backup-cronjob.yaml`; manual Job and S3 object verified |
+| backup_retention_days | `30` | S3 lifecycle applied; `docs/evidence/cloud-nodes.txt` |
 
 ## 1 Architecture
 
-The local service runs as a FastAPI container built from the instructor's template. Requests enter through host port 8000 and reach the application container. The application connects to PostgreSQL on the Compose network and stores attachments in a Docker volume. PostgreSQL has a persistent named volume and its port is internal to Compose. The production diagram will be added after the cloud topology is implemented.
+The deployed architecture is diagrammed in README.md. Traefik on the public server routes to two FastAPI pods on different nodes. The pods use an internal MySQL StatefulSet and S3 for attachments. Both VMs use LabInstanceProfile, and the private agent has no public IP. Prometheus, Loki, Alloy and Grafana run in the cluster.
 
-Local request path Browser or API client -> host port 8000 -> FastAPI -> PostgreSQL and uploads volume.
+Request path: user -> public server port 80 -> Traefik -> FastAPI replicas -> internal MySQL and S3.
 
 Evidence compose.yaml, Dockerfile and docs/evidence/local-runtime.txt.
 
 ## 2 Linux operations
 
-The local Docker image includes an HTTP health check. Operational backup, restore and healthcheck scripts, scheduled jobs and automated VM bootstrap are pending implementation. Linux operations evidence will include successful runs and failure exit codes.
+The local Docker image includes an HTTP health check. MySQL backup and restore scripts and a healthcheck script are present. The CronJob has the required schedule and a manually triggered Job completed. The latest S3 dump restored a deleted episode. Automated VM bootstrap scripts are in `terraform/cloud-init`; the first run failed because Ubuntu's apt repository did not provide `awscli`, and both nodes were recovered through SSM after the script was corrected. Evidence: `docs/evidence/cloud-app-backup.txt`.
 
 ## 3 Git workflow
 
 Template source https://github.com/weeebdev-edu/css4003-final-project at commit 8d2f9d69b56be7757c4ef9e8d60e8b980e6f7dea.
 
-The local project contains the template and student identity configuration. Branch protection, the required merged PR history and a full-history gitleaks result are pending. CHANGELOG and the repository URL are present.
+Issue #1 and draft PR #2 track the personal variant. Branch protection, eight merged PRs over time and a full-history gitleaks result remain pending. Three semver Releases and CHANGELOG.md exist.
 
 ## 4 Cloud and network
 
-Cloud account, VPC, subnet CIDR, firewall rules and VM identities are pending. The local PostgreSQL container exposes port 5432 within the Compose network. A failed external connection to the production database and evidence of workload identity are still required.
+AWS Learner Lab account 470415945184 contains VPC `vpc-0f3fbc378ca577dc0` with CIDR `10.137.0.0/16`, public and private subnets, and server/agent EC2 instances with `LabInstanceProfile`. The private agent has no public IP. Security group permits public 80/443 and internal VPC traffic. MySQL is a ClusterIP Service only; an external failed-connection test remains to be recorded. See `docs/evidence/cloud-nodes.txt`.
 
 ## 5 Docker and registry
 
-The multi-stage Dockerfile installs dependencies into a virtual environment and copies the application into the runtime image. The runtime process uses uid 10001 and gid 10001. The measured local image size is 449875280 bytes, approximately 429.0 MiB. The local tag is campus-app:dev. Publishing SHA and semver tags to the cloud registry is pending.
+The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. Image `9c863cb` was pushed to ECR with digest `sha256:4db2d905436c5fbf6b30f0db2eaefeb856a1d162125cbe0a9a4bdbd2c861b78b` and deployed without `latest`. A semver ECR tag remains pending.
 
 Both local containers reported healthy. GET /healthz returned status ok. GET /readyz reported ready true with database and storage checks true.
 
@@ -60,59 +67,59 @@ Evidence Dockerfile, compose.yaml and docs/evidence/local-runtime.txt.
 
 ## 6 Orchestration
 
-Kubernetes deployment is pending. Required evidence includes nodes, at least two app replicas, probes, resource requests and limits, Service, Ingress, HPA scaling, ConfigMaps, Secrets, database persistence, rolling update and rollback. A node failure drill will be recorded if required for the selected cluster.
+Two k3s nodes were Ready (`docs/evidence/cloud-nodes.txt`). Two application replicas were Ready on separate nodes, MySQL was Ready on the private agent with a Bound 10 GiB PVC, Service and Ingress existed, and the HPA target was 60% (`docs/evidence/cloud-app-backup.txt`). HPA scaling, node failure drill, zero-error rolling update and rollback remain to be demonstrated.
 
 ## 7 Database roles policy and backups
 
-PostgreSQL 17.6 runs in the local postgres container. Its data is persisted in the bryan-devops-final_pgdata Docker volume. Local API create, read and update operations succeeded. The application password checker rejected a weak input and accepted a strong input during the initial smoke test. The existing automated suite also covers CRUD, attachment transfer and password checks.
+The personal variant runs self-hosted MySQL in a StatefulSet with a Bound 10 GiB PVC. The public `/info` reports `db_engine=mysql`; `/readyz` confirms connectivity. Automated SQLite tests cover CRUD, episode fields, attachment transfer and password checks. See `docs/evidence/cloud-app-backup.txt`.
 
-Separate production admin, app_rw and app_ro privileges, database password enforcement, scheduled object-storage backups, retention and a destructive restore demonstration are pending. The Compose initialization role requires further hardening for production. ClickHouse remains subject to the instructor's configuration requirements.
+The MySQL initialization script created admin, app_rw, app_ro and backup roles and set validate_password length 13 with LOW policy. `app_ro` SELECT succeeded while INSERT was denied; `app_rw` DROP TABLE on a disposable test table was denied. The backup CronJob uploaded a dump to S3, and an episode was deleted then restored from the latest dump. S3 lifecycle for `mysql/` was applied and queried: 30-day expiration. See `docs/evidence/cloud-app-backup.txt`. ClickHouse is not required.
 
 Evidence compose.yaml, app/sql, tests/test_app.py and docs/evidence/local-tests.txt.
 
 ## 8 Secret management
 
-Local secrets were generated randomly into .env. Git ignore rules exclude .env and the working download directory. Cloud secret storage, delivery into pods, rotation evidence, image history review and a full-history secret scan are pending.
+Six application secrets were generated in SSM SecureString and synced to a Kubernetes Secret by `ops/setup_secrets.py`. A short-lived ECR registry token was synced into an imagePullSecret. Instance roles supply AWS permissions to nodes; no static AWS keys were placed in pods. The Grafana admin credential was rotated in SSM, the Kubernetes Secret and Grafana's database; authenticated dashboard search succeeded afterward. Image history review remains pending. GitHub gitleaks scan passed on PR #2.
 
 Evidence .gitignore and app/config.py. Secret values are omitted from this report and evidence files.
 
 ## 9 Security checks
 
-The local ruff lint check passed and all nine Python files checked by the formatter were already formatted. The application test suite passed eight tests. One upstream TestClient deprecation warning was reported.
+Ruff checks passed and the application test suite passed nine tests locally. One upstream TestClient deprecation warning was reported.
 
-Blocking CI gates for gitleaks, Trivy HIGH and CRITICAL findings, dependency audit, IaC scanning and password policy are pending. A PR blocked by a gate and the corrective commit will be linked here. Accepted security exceptions have not been assessed.
+GitHub Actions run on PR #2 passed gitleaks, dependency audit, password policy, lint, tests and Docker build. Trivy then blocked the PR on image and IaC findings. IMDSv2 was enabled on both live instances and in Terraform; the app now uses a read-only root filesystem and a rolling update passed. `docs/security-exceptions.md` records the remaining lab-specific findings and `.trivyignore` identifies their rule IDs. The corrected Trivy run is pending.
 
 Evidence docs/evidence/local-tests.txt, docs/evidence/local-lint.txt and docs/evidence/local-format.txt.
 
 ## 10 Monitoring
 
-The local /metrics endpoint returned HTTP 200 during the smoke test. Prometheus and Grafana example configurations are present under deploy/local. Running and verifying the monitoring stack, app/node/database targets, an exported dashboard and three alert rules including an intentionally triggered alert are pending.
+Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. On 14 December the three variant alert rules were applied and the API showed all three healthy and inactive. Grafana chart 10.5.15 and the Podcast Episodes Operations dashboard were installed; its API search returned the dashboard UID. MySQL exporter and a deliberately fired alert remain pending. Evidence: `docs/evidence/cloud-observability.txt`.
 
 ## 11 Logging
 
-The application is configured for JSON logs on stdout and its request middleware assigns a request_id. Central collection, query evidence tracing one request and configured log retention are pending.
+The application emits JSON request logs with `request_id`. Loki chart 7.7.0 was installed in single-binary mode with a persistent volume and seven-day retention configuration. Alloy DaemonSet pods were Ready on both nodes. A public GET request returned request ID `9cd81c84ebdc4445`, and Loki returned the matching JSON log line. Evidence: `docs/evidence/cloud-observability.txt`.
 
-Evidence app/logs.py and app/main.py. Configuration inspection is the current evidence for this section.
+Evidence app/logs.py, app/main.py and `docs/evidence/cloud-observability.txt`.
 
 ## 12 CI and CD
 
-The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks. These checks passed locally. Verified GitHub runs, build and publish stages, deployment on main, approved release deployment, cloud authentication and a rollback workflow are pending.
+The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks; GitHub Actions reported success for commit `15588ae`. The new `security-gates` workflow has passed gitleaks, dependency audit, password policy and Docker build, but Trivy blocked the run pending the recorded exceptions. Image publish, deployment on main, approved release deployment, cloud authentication and a rollback workflow are pending.
 
 ## 13 Infrastructure as code
 
-Terraform implementation, documented variables and outputs, state storage, a clean post-apply plan and destroy followed by apply evidence are pending cloud selection and implementation.
+Terraform applied the VPC, subnets, routes, NAT, security group, two VMs, ECR, S3 and an SSM placeholder. Learner Lab denies `s3:GetBucketObjectLockConfiguration`, so the first apply halted after creating the bucket; the remaining S3 configuration was applied with `-refresh=false`. State is local and excluded from git. A clean normal refresh plan and destroy/reapply proof are pending.
 
 ## 14 Decisions
 
-Four ADRs remain to be written after the production decisions are made. Topics to resolve include cluster topology, logging, secret delivery and backup strategy. PostgreSQL is currently the default provided by the local template.
+Six ADR files in docs/adr document the local baseline, MySQL, secret delivery, backups, two-node k3s and Loki/Alloy.
 
 ## 15 Cost and teardown
 
-Cloud cost estimation and a pricing calculator link are pending selection of the cloud architecture. Cloud teardown evidence is pending. Local application and database containers remain running for development.
+The live design uses two t3.medium instances and one NAT gateway. Base on-demand compute plus NAT is approximately USD 0.13 per hour before EBS, public IP, data processing and storage. See AWS pricing links in the README. Cloud teardown evidence is pending; resources are currently running and accumulating Learner Lab charges.
 
 ## 16 Reflection
 
-The completed milestone establishes a working local baseline with database connectivity, persistent volumes, a non-root container and passing application checks. The next milestone is to publish the repository, establish its PR workflow and implement cloud infrastructure. The student's final reflection will be completed after the deployment and recovery demonstrations.
+The most difficult issue so far was Learner Lab's explicit denial of an S3 Object Lock read during Terraform refresh. I confirmed the bucket existed, repaired Terraform's tainted state and applied the remaining bucket settings without refresh. A second issue was Ubuntu's unavailable apt `awscli` package; I corrected the cloud-init script and resumed k3s bootstrap through Systems Manager. The final reflection will be completed after logging, CI/CD and failure drills.
 
 ## Source documents
 
