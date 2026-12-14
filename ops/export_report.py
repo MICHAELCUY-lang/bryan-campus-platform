@@ -11,7 +11,7 @@ from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer,
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "REPORT.md"
-DEST = ROOT / "outputs" / "DevOps-final-report-draft.pdf"
+DEST = ROOT / "outputs" / "DevOps-final-report.pdf"
 
 
 def plain(value: str) -> str:

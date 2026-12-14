@@ -43,4 +43,4 @@ When the app is down: run `kubectl get pods,svc,ingress,hpa,pvc -n dv-mandey-mic
 
 MySQL backup scripts are in `ops/`. The CronJob runs at `31 5 * * *` UTC and uploads to S3 via the instance role. Before restoring, record the latest object key, download the dump to a controlled environment, run `ops/restore.sh`, and verify the expected row count. Capture a before/after record for the report.
 
-Demo video: pending user recording. Report PDF: [draft](outputs/DevOps-final-report-draft.pdf). The report records remaining rubric gaps explicitly, including the full worker failure drill and eight merged PRs over time.
+Demo video: pending user recording. Report PDF: [DevOps final report](outputs/DevOps-final-report.pdf). The report records remaining rubric gaps explicitly, including the full worker failure drill and eight merged PRs over time.

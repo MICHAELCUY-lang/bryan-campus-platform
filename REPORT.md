@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Draft updated 14 December 2026. This report records evidence verified in AWS Learner Lab on 13-14 December.
+Updated 14 December 2026. This report records evidence verified in AWS Learner Lab on 13-14 December.
 
 Student Michael Bryan Mandey
 
@@ -8,7 +8,7 @@ Student ID S26078853
 
 Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Current deployment image commit `d39d58f4a7ff26f8887d690cf6ae3b3c5a7eaa0b`. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published. Merged PR: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2.
+Approved release deployment verified: ECR image `v1.0.1` from main commit `28920f4b923519940a354923fa63f84193cf4349`. Later main code merges can deploy a newer SHA image. GitHub releases v0.1.0, v0.2.0, v1.0.0 and v1.0.1 are published. Merged PRs: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2, /pull/3 and /pull/4.
 
 Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
@@ -30,9 +30,9 @@ The instructor's personal variant image supplied by the student specifies the fo
 | password_min_length | `13` | `app/config.py`, `app/sql/mysql_roles.sql`, `ops/password_policy_check.py` |
 | password_require_symbol | `no` | `app/security.py`, `.env.example`, `k8s/configmap.yaml`; MySQL policy LOW |
 | hpa_cpu_target | `60` | `k8s/hpa.yaml`; live HPA scaled 2 to 5 under load |
-| alert_error_rate_pct | `2` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
-| alert_p95_ms | `600` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
-| backup_cron_utc | `31 5 * * *` | `k8s/backup-cronjob.yaml`; manual Job and S3 object verified |
+| alert_error_rate_pct | `2` | `deploy/k8s/prometheus-values.yaml`; rule healthy; separate lab alert fired |
+| alert_p95_ms | `600` | `deploy/k8s/prometheus-values.yaml`; rule healthy; separate lab alert fired |
+| backup_cron_utc | `31 5 * * *` | `k8s/backup-cronjob.yaml`; scheduled and manual S3 objects verified |
 | backup_retention_days | `30` | S3 lifecycle applied; `docs/evidence/cloud-nodes.txt` |
 
 ## 1 Architecture
@@ -45,13 +45,13 @@ Evidence compose.yaml, Dockerfile and docs/evidence/local-runtime.txt.
 
 ## 2 Linux operations
 
-The local Docker image includes an HTTP health check. MySQL backup and restore scripts and a healthcheck script are present. The CronJob has the required schedule and a manually triggered Job completed. The latest S3 dump restored a deleted episode. Automated VM bootstrap scripts are in `terraform/cloud-init`; the first run failed because Ubuntu's apt repository did not provide `awscli`, and both nodes were recovered through SSM after the script was corrected. Evidence: `docs/evidence/cloud-app-backup.txt`.
+The local Docker image includes an HTTP health check. MySQL backup and restore scripts and a healthcheck script are present. The CronJob has the required schedule; a manually triggered Job completed, and the scheduled Job later produced `mysql/20261214T055818Z.sql` in S3. A deleted episode was restored from an earlier S3 dump. Automated VM bootstrap scripts are in `terraform/cloud-init`; the first run failed because Ubuntu's apt repository did not provide `awscli`, and both nodes were recovered through SSM after the script was corrected. Evidence: `docs/evidence/cloud-app-backup.txt` and `docs/evidence/cloud-observability.txt`.
 
 ## 3 Git workflow
 
 Template source https://github.com/weeebdev-edu/css4003-final-project at commit 8d2f9d69b56be7757c4ef9e8d60e8b980e6f7dea.
 
-Issue #1 and PR #2 tracked the personal variant. PR #2 was merged after `test` and `gates` passed. Branch protection now requires a PR, both checks and resolved conversations on `main`. The full-history gitleaks action passed. Three semver Releases and CHANGELOG.md exist. The rubric's eight merged PRs over time are not yet met.
+Issue #1 and PRs #2, #3 and #4 tracked the variant, operations and a CI fix. All three were merged after `test` and `gates` passed. Branch protection requires a PR, both checks and resolved conversations on `main`. Gitleaks passed. Four SemVer Releases and CHANGELOG.md exist. The rubric's eight merged PRs over time are not yet met; the work was completed in one short period.
 
 ## 4 Cloud and network
 
@@ -59,7 +59,7 @@ AWS Learner Lab account 470415945184 contains VPC `vpc-0f3fbc378ca577dc0` with C
 
 ## 5 Docker and registry
 
-The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. Image `9c863cb` was pushed to ECR with digest `sha256:4db2d905436c5fbf6b30f0db2eaefeb856a1d162125cbe0a9a4bdbd2c861b78b`; the merged SHA `d39d58f4` was built and pushed by GitHub Actions and deployed without `latest`. The same manifest was tagged `v1.0.0` in ECR with digest `sha256:43f9a5400669617e924ec744d8194e688d92c41bb69515feb849c84817cb54de`.
+The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. GitHub Actions built and pushed SHA image `28920f4b923519940a354923fa63f84193cf4349`. The approved release promoted the same manifest to ECR tag `v1.0.1`, digest `sha256:49d0f130979dfcf241a14b1a85daad014809861c28941917fdd31c45c6522ade`. Kubernetes ran this tag during release verification, never `latest`.
 
 Both local containers reported healthy. GET /healthz returned status ok. GET /readyz reported ready true with database and storage checks true.
 
@@ -87,7 +87,7 @@ Evidence .gitignore and app/config.py. Secret values are omitted from this repor
 
 Ruff checks passed and the application test suite passed nine tests locally. One upstream TestClient deprecation warning was reported.
 
-GitHub Actions run on PR #2 passed gitleaks, dependency audit, password policy, lint, tests and Docker build. Trivy then blocked the PR on image and IaC findings. IMDSv2 was enabled on both live instances and in Terraform; the app now uses a read-only root filesystem and a rolling update passed. `docs/security-exceptions.md` records the remaining lab-specific findings and `.trivyignore` identifies their rule IDs. The corrected Trivy run is pending.
+GitHub Actions run on PR #2 passed gitleaks, dependency audit, password policy, lint, tests and Docker build. Trivy initially blocked the PR on image and IaC findings. IMDSv2 was enabled on both live instances and in Terraform; the app now uses a read-only root filesystem and a rolling update passed. `docs/security-exceptions.md` records the remaining lab-specific findings and `.trivyignore` identifies their rule IDs. The corrected Trivy gate passed on PRs #2, #3 and #4.
 
 Evidence docs/evidence/local-tests.txt, docs/evidence/local-lint.txt and docs/evidence/local-format.txt.
 
@@ -103,11 +103,11 @@ Evidence app/logs.py, app/main.py and `docs/evidence/cloud-observability.txt`.
 
 ## 12 CI and CD
 
-The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks. `security-gates` passed gitleaks, dependency audit, password policy, Docker build and Trivy on PR #2. The first Trivy run blocked the PR; the corrected run passed after IMDSv2 and read-only app root fixes plus documented lab exceptions. Branch protection required both checks before merge. On the main merge, `build-publish-deploy` authenticated with temporary Learner Lab credentials stored in GitHub Secrets, built and pushed an immutable SHA image to ECR, rolled out through SSM and passed a public `/readyz` smoke test. The temporary credentials must be renewed each lab session. A release promotion workflow is prepared with a required reviewer in the `production` Environment; its approval test remains pending. Rollback is documented and was exercised through `kubectl rollout undo` and restoration of the SHA image.
+The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks. `security-gates` passed gitleaks, dependency audit, password policy, Docker build and Trivy on protected PRs. The first Trivy run blocked PR #2; the corrected run passed after IMDSv2 and read-only app root fixes plus documented lab exceptions. On main merge, `build-publish-deploy` authenticated with temporary Learner Lab credentials stored in GitHub Secrets, built and pushed an immutable SHA image to ECR, rolled out through SSM and passed public `/readyz` smoke tests. Run 49229068696 installed a healthy image but its single runner smoke attempt timed out; PR #4 added bounded retries and run 49229671533 passed. Release `v1.0.1` then waited for the required reviewer in the `production` Environment; after approval, run 49229879732 promoted the SemVer ECR tag, deployed it and passed smoke verification. The temporary credentials must be renewed each lab session. Rollback was exercised through `kubectl rollout undo` and restoration of the SHA image.
 
 ## 13 Infrastructure as code
 
-Terraform applied the VPC, subnets, routes, NAT, security group, two VMs, ECR, S3 and an SSM placeholder. Learner Lab denies `s3:GetBucketObjectLockConfiguration`, so the first apply halted after creating the bucket; the remaining S3 configuration was applied with `-refresh=false`. State is local and excluded from git. A clean normal refresh plan and destroy/reapply proof are pending.
+Terraform applied the VPC, subnets, routes, NAT, security group, two VMs, ECR, S3 and an SSM placeholder. Learner Lab denies `s3:GetBucketObjectLockConfiguration`, so the first apply halted after creating the bucket; the remaining S3 configuration was applied with `-refresh=false`. State is local and excluded from git. `terraform validate` passed and `terraform plan -refresh=false` reported no changes on 14 December. A normal refresh plan and destroy/reapply proof remain pending because the Learner Lab read is denied and the live cluster is being retained for the student's demo.
 
 ## 14 Decisions
 
@@ -119,7 +119,7 @@ The live design uses two t3.medium instances and one NAT gateway. Base on-demand
 
 ## 16 Reflection
 
-The most difficult issue so far was Learner Lab's explicit denial of an S3 Object Lock read during Terraform refresh. I confirmed the bucket existed, repaired Terraform's tainted state and applied the remaining bucket settings without refresh. A second issue was Ubuntu's unavailable apt `awscli` package; I corrected the cloud-init script and resumed k3s bootstrap through Systems Manager. The final reflection will be completed after logging, CI/CD and failure drills.
+The most difficult issue was Learner Lab's explicit denial of an S3 Object Lock read during Terraform refresh. I confirmed the bucket existed, repaired Terraform's tainted state and applied the remaining settings without refresh. Ubuntu's unavailable apt `awscli` package required a corrected cloud-init script and SSM recovery. Prometheus installation initially duplicated a Helm release and competed for node exporter ports; I removed the duplicate and upgraded the original release. The worker scheduling drill exposed a design limit: the sole MySQL PVC is tied to the worker, so loss of that VM would interrupt database access. A durable deployment should use replicated storage or a database failover design. The GitHub runner also showed why smoke tests need bounded retries after a successful rollout.
 
 ## Source documents
 

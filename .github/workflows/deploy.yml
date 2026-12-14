@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - README.md
+      - REPORT.md
+      - docs/**
+      - outputs/**
+      - ops/export_report.py
   workflow_dispatch:
 
 permissions:

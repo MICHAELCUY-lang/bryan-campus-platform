@@ -18,9 +18,23 @@ queried directly and matched the squash SHA tag above.
 
 ECR tag v1.0.0 was created from the main SHA image manifest and has digest
 sha256:43f9a5400669617e924ec744d8194e688d92c41bb69515feb849c84817cb54de.
-The production GitHub Environment now has a required reviewer. The release
-workflow will promote future SemVer tags only after Environment approval.
+The production GitHub Environment has a required reviewer. Release v1.0.1
+triggered approved-release run 49229879732 and waited for this reviewer.
+After approval, its SemVer ECR promotion and SSM deployment passed. ECR
+v1.0.1 and SHA 28920f4b923519940a354923fa63f84193cf4349 share digest
+sha256:49d0f130979dfcf241a14b1a85daad014809861c28941917fdd31c45c6522ade.
+Kubernetes Deployment image was queried afterward and reported tag v1.0.1;
+public /readyz returned 200 with db/storage true.
+
+PRs #3 and #4 were also merged after both protected checks passed. Main
+workflow 49229068696 installed a healthy image, but a single public smoke
+request from the runner timed out. PR #4 added bounded retries and main
+workflow 49229671533 completed successfully.
 
 GitHub Actions URLs:
 https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2
 https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49226568168
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/3
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/4
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49229671533
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49229879732
