@@ -10,9 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "dv-mandey-michaelbrya-1364"
 SERVER = "i-067f484df4cbb63c7"
 CHARTS = {
-    "loki": ("grafana/loki", "7.7.0", "monitoring"),
-    "alloy": ("grafana/alloy", "1.16.1", "monitoring"),
-    "prometheus": ("prometheus-community/prometheus", "31.2.0", "monitoring"),
+    "loki": ("grafana/loki", "7.7.0", "monitoring", "podcast-loki"),
+    "alloy": ("grafana/alloy", "1.16.1", "monitoring", "podcast-alloy"),
+    "prometheus": ("prometheus-community/prometheus", "31.2.0", "monitoring", "podcast-prom"),
+    "grafana": ("grafana/grafana", "10.5.15", "monitoring", "podcast-grafana"),
 }
 
 
@@ -20,7 +21,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("component", choices=CHARTS)
     args = parser.parse_args()
-    chart, version, namespace = CHARTS[args.component]
+    chart, version, namespace, release = CHARTS[args.component]
     filename = f"{args.component}-values.yaml"
     data = (ROOT / "deploy" / "k8s" / filename).read_bytes()
     bucket = f"{PREFIX}-backups"
@@ -31,7 +32,7 @@ def main() -> None:
     commands = [
         "set -eu",
         f"aws s3 cp s3://{bucket}/{key} /tmp/{filename} >/dev/null",
-        f"KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade --install podcast-{args.component} "
+        f"KUBECONFIG=/etc/rancher/k3s/k3s.yaml helm upgrade --install {release} "
         f"{chart} --version {version} -n {namespace} --create-namespace -f /tmp/{filename} --wait --timeout 6m",
     ]
     ssm = boto3.client("ssm", region_name="us-east-1")
