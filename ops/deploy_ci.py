@@ -2,6 +2,7 @@
 
 import os
 import time
+from urllib.error import URLError
 from urllib.request import urlopen
 
 import boto3
@@ -46,11 +47,17 @@ def main() -> None:
     ec2 = boto3.client("ec2", region_name=REGION)
     instance = ec2.describe_instances(InstanceIds=[SERVER])["Reservations"][0]["Instances"][0]
     ip = instance["PublicIpAddress"]
-    with urlopen(f"http://{ip}/readyz", timeout=15) as response:  # noqa: S310
-        body = response.read().decode()
-        print(f"smoke_status={response.status} body={body}")
-        if response.status != 200 or '"ready":true' not in body:
-            raise SystemExit("smoke test failed")
+    for attempt in range(1, 7):
+        try:
+            with urlopen(f"http://{ip}/readyz", timeout=10) as response:  # noqa: S310
+                body = response.read().decode()
+                print(f"smoke_attempt={attempt} status={response.status} body={body}", flush=True)
+                if response.status == 200 and '"ready":true' in body:
+                    return
+        except (OSError, URLError) as exc:
+            print(f"smoke_attempt={attempt} error={type(exc).__name__}", flush=True)
+        time.sleep(10)
+    raise SystemExit("smoke test failed after six attempts")
 
 
 if __name__ == "__main__":
