@@ -2,7 +2,7 @@
 
 ## Decision
 
-Production secrets will be stored in the selected cloud secret manager and delivered to the workload as files or environment variables.
+AWS SSM SecureString holds the generated database passwords and application secret. `ops/setup_secrets.py` syncs values into the Kubernetes Secret through Systems Manager; the app reads environment variables. The server and agent use LabInstanceProfile, while ECR image pulls use a short-lived registry token stored as an imagePullSecret.
 
 ## Alternatives considered
 
@@ -11,4 +11,4 @@ Production secrets will be stored in the selected cloud secret manager and deliv
 
 ## Why
 
-The rubric requires that secrets stay outside Git, images, Terraform state and CI logs. The template already supports `*_FILE` secret inputs.
+Learner Lab provides LabInstanceProfile and does not allow creation of arbitrary IAM roles. Terraform stores only a harmless placeholder for the application secret and ignores its value after rotation. The actual values never appear in the repository or report. The Kubernetes Secret needs an explicit sync and pod restart after rotation.

@@ -2,7 +2,7 @@
 
 ## Decision
 
-Use the template's Docker Compose setup with PostgreSQL as the first verified development environment.
+Use the template's Docker Compose setup to verify the application locally, then switch the default database to MySQL for the assigned variant. The earlier PostgreSQL run remains baseline evidence only.
 
 ## Alternatives considered
 
@@ -11,4 +11,4 @@ Use the template's Docker Compose setup with PostgreSQL as the first verified de
 
 ## Why
 
-Compose verifies the application, database connectivity, persistent volume, health checks and API behavior together. PostgreSQL also matches the self-hosted database requirement.
+Compose verifies the application, database connectivity, persistent volume, health checks and API behavior together. MySQL matches the personal variant and is used in the cloud StatefulSet.

@@ -3,6 +3,10 @@ kind: Service
 metadata:
   name: dv-mandey-michaelbrya-1364-app
   namespace: dv-mandey-michaelbrya-1364
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: /metrics
+    prometheus.io/port: "8000"
 spec:
   selector: { app: campus-app }
   ports: [{ name: http, port: 80, targetPort: http }]

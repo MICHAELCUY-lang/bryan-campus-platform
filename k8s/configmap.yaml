@@ -14,4 +14,5 @@ data:
   PASSWORD_MIN_LENGTH: "13"
   PASSWORD_REQUIRE_SYMBOL: "no"
   DB_CREATE_SCHEMA: "false"
+  DB_URL: 'mysql+pymysql://app_rw:${DB_PASSWORD}@dv-mandey-michaelbrya-1364-mysql:3306/campus'
   BACKUP_BUCKET: dv-mandey-michaelbrya-1364-backups

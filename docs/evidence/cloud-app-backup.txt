@@ -1,0 +1,35 @@
+Date: 2026-12-13 UTC
+Region: us-east-1
+Public URL: http://54.157.50.227
+Image: 470415945184.dkr.ecr.us-east-1.amazonaws.com/dv-mandey-michaelbrya-1364-app:9c863cb
+ECR digest: sha256:4db2d905436c5fbf6b30f0db2eaefeb856a1d162125cbe0a9a4bdbd2c861b78b
+
+$ curl -i http://54.157.50.227/readyz
+HTTP/1.1 200 OK
+{"ready":true,"checks":{"db":true,"storage":true}}
+
+$ curl http://54.157.50.227/info
+{"app":"Podcast episodes","owner":"Michael Bryan Mandey (S26078853)","version":"1.0.0","git_sha":"","hostname":"dv-mandey-michaelbrya-1364-app-6c9cdcff66-ptjbz","db_engine":"mysql","storage_backend":"s3","analytics":false}
+
+$ kubectl -n dv-mandey-michaelbrya-1364 get pods,pvc
+pod/dv-mandey-michaelbrya-1364-app-6c9cdcff66-dcdsg 1/1 Running podcast-server
+pod/dv-mandey-michaelbrya-1364-app-6c9cdcff66-ptjbz 1/1 Running podcast-agent
+pod/dv-mandey-michaelbrya-1364-mysql-0 1/1 Running podcast-agent
+pvc/data-dv-mandey-michaelbrya-1364-mysql-0 Bound 10Gi local-path
+
+Backup CronJob schedule: 31 5 * * * UTC
+Manual job podcast-backup-proof: Complete 1/1, 14s, S3 object mysql/20261213T111918Z.sql (2185 bytes)
+Manual job podcast-backup-restore-proof: Complete 1/1, S3 object mysql/20261213T111957Z.sql (2351 bytes)
+S3 lifecycle: mysql/ objects expire after 30 days.
+
+Restore test:
+POST /api/episodes -> 201, id=1, title="Restore proof episode", podcast_title="Campus Voices", episode_number=1
+DELETE /api/episodes/1 -> 204
+GET /api/episodes/1 -> 404
+SSM restore command 9f7d2d92-9d9e-41c0-a214-bf1c24470297 -> Success
+GET /api/episodes/1 -> 200, same title, podcast_title and episode_number
+
+Least privilege proof via SSM command e51bf32c-9235-43e4-9e9e-288572d4b49b:
+app_ro SELECT COUNT(*) -> 1
+app_ro INSERT -> denied
+app_rw DROP TABLE permission_probe -> denied

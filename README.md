@@ -18,7 +18,7 @@ flowchart LR
   B[MySQL backup CronJob] --> O[S3 backup bucket, 30 day lifecycle]
 ```
 
-Terraform creates a VPC at `10.137.0.0/16`, a public server subnet, private agent subnet, NAT, ECR, backup bucket and two EC2 instances. Both instances use the Learner Lab instance profile. The private agent has no public IP. The MySQL Service is internal to Kubernetes; no database port is exposed to the internet. The S3 bucket stores attachments separately from dumps, and its 30-day lifecycle applies only to `mysql/` backup objects. The NAT gateway incurs hourly charges while running.
+Terraform creates a VPC at `10.137.0.0/16`, a public server subnet, private agent subnet, NAT, ECR, backup bucket and two EC2 instances. Both instances use the Learner Lab instance profile. The private agent has no public IP. The MySQL Service is internal to Kubernetes; no database port is exposed to the internet. The S3 bucket stores attachments separately from dumps, and its 30-day lifecycle applies only to `mysql/` backup objects. The NAT gateway incurs hourly charges while running. For cost planning, consult [EC2 T3 prices](https://aws.amazon.com/ec2/instance-types/t3/) and [VPC NAT pricing](https://aws.amazon.com/vpc/pricing/); the two t3.medium instances plus NAT are roughly US$0.13 per hour before storage, public IPv4 and data processing.
 
 ## Local development
 

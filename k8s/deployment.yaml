@@ -11,6 +11,8 @@ spec:
     metadata:
       labels: { app: campus-app }
     spec:
+      imagePullSecrets:
+        - name: dv-mandey-michaelbrya-1364-ecr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
