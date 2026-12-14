@@ -8,7 +8,7 @@ Student ID S26078853
 
 Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Deployment image commit `9c863cb`. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published. Draft PR: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2.
+Current deployment image commit `d39d58f4a7ff26f8887d690cf6ae3b3c5a7eaa0b`. GitHub releases v0.1.0, v0.2.0 and v1.0.0 are published. Merged PR: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2.
 
 Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
@@ -29,7 +29,7 @@ The instructor's personal variant image supplied by the student specifies the fo
 | logging_stack | `loki-alloy` | Both installed; request ID query in `docs/evidence/cloud-observability.txt` |
 | password_min_length | `13` | `app/config.py`, `app/sql/mysql_roles.sql`, `ops/password_policy_check.py` |
 | password_require_symbol | `no` | `app/security.py`, `.env.example`, `k8s/configmap.yaml`; MySQL policy LOW |
-| hpa_cpu_target | `60` | `k8s/hpa.yaml`; scale test pending |
+| hpa_cpu_target | `60` | `k8s/hpa.yaml`; live HPA scaled 2 to 5 under load |
 | alert_error_rate_pct | `2` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
 | alert_p95_ms | `600` | `deploy/local/prometheus/alerts.yml`; live firing test pending |
 | backup_cron_utc | `31 5 * * *` | `k8s/backup-cronjob.yaml`; manual Job and S3 object verified |
@@ -51,15 +51,15 @@ The local Docker image includes an HTTP health check. MySQL backup and restore s
 
 Template source https://github.com/weeebdev-edu/css4003-final-project at commit 8d2f9d69b56be7757c4ef9e8d60e8b980e6f7dea.
 
-Issue #1 and draft PR #2 track the personal variant. Branch protection, eight merged PRs over time and a full-history gitleaks result remain pending. Three semver Releases and CHANGELOG.md exist.
+Issue #1 and PR #2 tracked the personal variant. PR #2 was merged after `test` and `gates` passed. Branch protection now requires a PR, both checks and resolved conversations on `main`. The full-history gitleaks action passed. Three semver Releases and CHANGELOG.md exist. The rubric's eight merged PRs over time are not yet met.
 
 ## 4 Cloud and network
 
-AWS Learner Lab account 470415945184 contains VPC `vpc-0f3fbc378ca577dc0` with CIDR `10.137.0.0/16`, public and private subnets, and server/agent EC2 instances with `LabInstanceProfile`. The private agent has no public IP. Security group permits public 80/443 and internal VPC traffic. MySQL is a ClusterIP Service only; an external failed-connection test remains to be recorded. See `docs/evidence/cloud-nodes.txt`.
+AWS Learner Lab account 470415945184 contains VPC `vpc-0f3fbc378ca577dc0` with CIDR `10.137.0.0/16`, public and private subnets, and server/agent EC2 instances with `LabInstanceProfile`. The private agent has no public IP. Security group permits public 80/443 and internal VPC traffic. MySQL is an internal Kubernetes Service; a workstation TCP attempt to public port 3306 timed out. See `docs/evidence/cloud-nodes.txt` and `docs/evidence/cloud-observability.txt`.
 
 ## 5 Docker and registry
 
-The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. Image `9c863cb` was pushed to ECR with digest `sha256:4db2d905436c5fbf6b30f0db2eaefeb856a1d162125cbe0a9a4bdbd2c861b78b` and deployed without `latest`. A semver ECR tag remains pending.
+The multi-stage Dockerfile runs as uid 10001 and gid 10001. An earlier local image measured 449875280 bytes, approximately 429.0 MiB. Image `9c863cb` was pushed to ECR with digest `sha256:4db2d905436c5fbf6b30f0db2eaefeb856a1d162125cbe0a9a4bdbd2c861b78b`; the merged SHA `d39d58f4` was built and pushed by GitHub Actions and deployed without `latest`. The same manifest was tagged `v1.0.0` in ECR with digest `sha256:43f9a5400669617e924ec744d8194e688d92c41bb69515feb849c84817cb54de`.
 
 Both local containers reported healthy. GET /healthz returned status ok. GET /readyz reported ready true with database and storage checks true.
 
@@ -67,7 +67,7 @@ Evidence Dockerfile, compose.yaml and docs/evidence/local-runtime.txt.
 
 ## 6 Orchestration
 
-Two k3s nodes were Ready (`docs/evidence/cloud-nodes.txt`). Two application replicas were Ready on separate nodes, MySQL was Ready on the private agent with a Bound 10 GiB PVC, Service and Ingress existed, and the HPA target was 60% (`docs/evidence/cloud-app-backup.txt`). HPA scaling, node failure drill, zero-error rolling update and rollback remain to be demonstrated.
+Two k3s nodes were Ready (`docs/evidence/cloud-nodes.txt`). Two application replicas were Ready on separate nodes, MySQL was Ready on the private agent with a Bound 10 GiB PVC, Service and Ingress existed, and the HPA target was 60% (`docs/evidence/cloud-app-backup.txt`). A 100-second, 20-worker drill completed 10,290 requests with zero errors; HPA rose from 2 to 5 replicas at 110%/60% CPU. A rolling update of the app security context succeeded and `/readyz` stayed healthy. A rollback from CI image `d39d58f4` to `9c863cb` succeeded at five replicas and `/readyz` was 200; the CI image was restored and smoke-tested. With the worker cordoned, an app pod was evicted and rescheduled to the server, and `/readyz` stayed 200. A full worker VM failure drill is still pending because the single MySQL PVC remains on that worker.
 
 ## 7 Database roles policy and backups
 
@@ -93,7 +93,7 @@ Evidence docs/evidence/local-tests.txt, docs/evidence/local-lint.txt and docs/ev
 
 ## 10 Monitoring
 
-Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. On 14 December the three variant alert rules were applied and the API showed all three healthy and inactive. Grafana chart 10.5.15 and the Podcast Episodes Operations dashboard were installed; its API search returned the dashboard UID. MySQL exporter and a deliberately fired alert remain pending. Evidence: `docs/evidence/cloud-observability.txt`.
+Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. The MySQL exporter returned `mysql_up 1` and Prometheus queried the same value. On 14 December the three variant alert rules were applied and the API showed all three healthy and inactive. A temporary lab drill rule fired with value 1, then was removed; the alerts API returned an empty list after restoration. Grafana chart 10.5.15 and the Podcast Episodes Operations dashboard were installed; its API search returned the dashboard UID. Evidence: `docs/evidence/cloud-observability.txt`.
 
 ## 11 Logging
 
@@ -103,7 +103,7 @@ Evidence app/logs.py, app/main.py and `docs/evidence/cloud-observability.txt`.
 
 ## 12 CI and CD
 
-The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks; GitHub Actions reported success for commit `15588ae`. The new `security-gates` workflow has passed gitleaks, dependency audit, password policy and Docker build, but Trivy blocked the run pending the recorded exceptions. Image publish, deployment on main, approved release deployment, cloud authentication and a rollback workflow are pending.
+The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks. `security-gates` passed gitleaks, dependency audit, password policy, Docker build and Trivy on PR #2. The first Trivy run blocked the PR; the corrected run passed after IMDSv2 and read-only app root fixes plus documented lab exceptions. Branch protection required both checks before merge. On the main merge, `build-publish-deploy` authenticated with temporary Learner Lab credentials stored in GitHub Secrets, built and pushed an immutable SHA image to ECR, rolled out through SSM and passed a public `/readyz` smoke test. The temporary credentials must be renewed each lab session. A release promotion workflow is prepared with a required reviewer in the `production` Environment; its approval test remains pending. Rollback is documented and was exercised through `kubectl rollout undo` and restoration of the SHA image.
 
 ## 13 Infrastructure as code
 

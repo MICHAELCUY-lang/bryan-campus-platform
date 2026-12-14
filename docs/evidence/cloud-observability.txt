@@ -9,6 +9,12 @@ PodcastErrorRateHigh at 2 percent for 5m; PodcastP95LatencyHigh at 600ms for
 5m; PodcastDatabaseDown at db_up == 0 for 2m. All were inactive during the
 healthy observation. This is rule-loading evidence, not a firing test.
 
+MySQL exporter chart 2.17.1 was installed using the existing app_ro database
+credential from SSM synced to a Kubernetes Secret. Its /metrics returned
+`mysql_up 1`; Prometheus /api/v1/query?query=mysql_up returned the exporter
+target with value 1 and job kubernetes-pods. This completes app, node and DB
+scraping evidence.
+
 Public GET http://52.23.188.222/api/episodes returned 200 and
 X-Request-ID: 9cd81c84ebdc4445. Loki query
 {namespace="dv-mandey-michaelbrya-1364"} |= "9cd81c84ebdc4445"
@@ -23,3 +29,35 @@ not included in the repository or this evidence.
 
 Public IP may change when Learner Lab restarts. Use current EC2 output before
 the student records the video.
+
+HPA drill on 14 December: baseline CPU 5%/60%, 2 replicas. A bounded 100-second
+load with 20 workers issued 10,290 successful GET /api/episodes requests and
+zero errors. HPA CPU rose through 99%/60% to 110%/60%, and replicas increased
+from 2 to 5 (configured maximum). This verifies the variant CPU target and
+autoscaling response. The HPA will return to 2 after its cooldown period.
+
+Prometheus alert drill on 14 December: a temporary `PodcastLabDrill` rule with
+`expr: vector(1)` and `for: 0m` was applied to chart revision 3. API
+/api/v1/alerts returned `state: firing` with value 1. The temporary rule was
+then removed; chart revision 4 and a Prometheus restart restored the normal
+three-rule configuration. API /api/v1/alerts returned an empty alerts list.
+This validates rule evaluation and firing without disrupting the application.
+
+Rollback drill on 14 December: Deployment revision 3 ran the CI image
+d39d58f4a7ff26f8887d690cf6ae3b3c5a7eaa0b. `kubectl rollout undo
+--to-revision=2` completed for five replicas; the Deployment image then
+reported 9c863cb and public /readyz returned 200 with db/storage true.
+`ops/deploy_ci.py` restored image d39d58f4...; rollout status Success and
+public /readyz again returned 200 with db/storage true.
+
+Network isolation check: TCP connection from the local workstation to
+52.23.188.222:3306 did not complete within the 3-second timeout. The MySQL
+Service is headless and internal to the Kubernetes namespace; EC2 security
+group exposes only public ports 80 and 443.
+
+Worker scheduling drill: podcast-agent was cordoned; an application pod on
+that worker was deleted; the Deployment regained 5/5 Ready replicas and the
+replacement appeared on podcast-server. The worker was uncordoned and public
+/readyz returned 200. MySQL stayed on the worker, so this tests application
+rescheduling while the worker is cordoned; it is not proof of complete worker
+VM failure tolerance.

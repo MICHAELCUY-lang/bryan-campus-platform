@@ -1,0 +1,22 @@
+mysql:
+  host: dv-mandey-michaelbrya-1364-mysql.dv-mandey-michaelbrya-1364.svc.cluster.local
+  port: 3306
+  user: app_ro
+  db: campus
+  existingPasswordSecret:
+    name: podcast-mysql-exporter-password
+    key: password
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 65534
+  capabilities:
+    drop: [ALL]

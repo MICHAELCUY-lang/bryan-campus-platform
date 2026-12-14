@@ -14,6 +14,12 @@ CHARTS = {
     "alloy": ("grafana/alloy", "1.16.1", "monitoring", "podcast-alloy"),
     "prometheus": ("prometheus-community/prometheus", "31.2.0", "monitoring", "podcast-prom"),
     "grafana": ("grafana/grafana", "10.5.15", "monitoring", "podcast-grafana"),
+    "mysql-exporter": (
+        "prometheus-community/prometheus-mysql-exporter",
+        "2.17.1",
+        "monitoring",
+        "podcast-mysql-exporter",
+    ),
 }
 
 
