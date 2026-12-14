@@ -1,0 +1,26 @@
+Verified 14 December 2026 in public repository
+https://github.com/MICHAELCUY-lang/bryan-campus-platform
+
+PR #2, personal Podcast episodes variant, merged to main with squash commit
+d39d58f4a7ff26f8887d690cf6ae3b3c5a7eaa0b after required `test` and
+`gates` check runs passed. Branch protection on main requires a PR, both checks
+and resolved conversations, and applies to administrators.
+
+The security-gates check on the PR passed gitleaks, lint, 9 application tests,
+password policy, pip-audit, Docker build, Trivy image scan and Trivy IaC scan.
+The earlier Trivy failure blocked merge; fixes and reviewed lab exceptions
+are in docs/security-exceptions.md.
+
+Main workflow build-publish-deploy run 49226568168 completed successfully:
+AWS credential configuration, ECR login, immutable image build/push, SSM
+rollout and public /readyz smoke test. Kubernetes deployment image was then
+queried directly and matched the squash SHA tag above.
+
+ECR tag v1.0.0 was created from the main SHA image manifest and has digest
+sha256:43f9a5400669617e924ec744d8194e688d92c41bb69515feb849c84817cb54de.
+The production GitHub Environment now has a required reviewer. The release
+workflow will promote future SemVer tags only after Environment approval.
+
+GitHub Actions URLs:
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49226568168

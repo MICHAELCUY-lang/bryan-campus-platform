@@ -2,7 +2,7 @@
 
 CSS4003 DevOps 2 final project for Michael Bryan Mandey (S26078853). The source is the instructor's [FastAPI template](https://github.com/weeebdev-edu/css4003-final-project). The personal variant uses AWS Learner Lab, MySQL, two-node k3s and Loki/Alloy. See [REPORT.md](REPORT.md) for the complete variant table and evidence status.
 
-The repository currently contains implementation files and a verified Python test suite. The AWS deployment, cloud backups and monitoring demonstrations require an active Learner Lab session and are not yet evidenced.
+The AWS Learner Lab deployment, S3 backup and restore, Prometheus alerts, Grafana dashboard, Loki request trace, HPA scaling, rollback and GitHub Actions deployment are evidenced in `docs/evidence/`. The public app was last verified at `http://52.23.188.222/readyz` on 14 December 2026; its IP can change when the lab restarts.
 
 ```mermaid
 flowchart LR
@@ -28,14 +28,14 @@ Run `python -m pytest -q`, `python -m ruff check .` and `python ops/password_pol
 
 ## AWS Learner Lab deployment
 
-1. Start the Learner Lab session and refresh its short-lived AWS CLI credentials in your local AWS profile. Run `aws sts get-caller-identity` before applying.
-2. In `terraform/`, run `terraform init`, `terraform plan -out=plan.bin` and review the cost and resources. Then run `terraform apply plan.bin`. Keep state and plan files out of git. Terraform outputs provide the server public IP and registry URL.
+1. Start the Learner Lab session and refresh its short-lived AWS CLI credentials in your local AWS profile, never in this repository. Run `aws sts get-caller-identity` before applying. Run `python ops/sync_github_lab_secrets.py` when renewing credentials for GitHub Actions; this helper needs PyNaCl locally.
+2. In `terraform/`, run `terraform init`, `terraform plan -out=plan.bin` and review the cost and resources. Then run `terraform apply plan.bin`. Keep state and plan files out of git. Learner Lab currently denies an S3 Object Lock read during Terraform refresh; the documented recovery used `-refresh=false` after checking the bucket directly. Terraform outputs provide the server public IP and registry URL.
 3. Check `/var/log/cloud-init-output.log` and `sudo kubectl get nodes -o wide` on the server. The agent joins by reading a short-lived k3s token from SSM SecureString through `LabInstanceProfile`.
 4. Build and push a SHA-tagged image to ECR. Create required SSM secret values outside Terraform, provision the MySQL database and roles as admin, then sync secrets into a Kubernetes Secret. Set the ECR image in `k8s/deployment.yaml` and apply manifests in namespace order.
-5. Install metrics-server, Prometheus, Grafana, Loki and Alloy. Verify app, node and MySQL targets, test all three alert rules and capture a `request_id` query in Loki.
-6. Set the GitHub `prod` Environment approval and deployment runner, then confirm PR, main and tag workflows. Record command output, links and screenshots in `REPORT.md` before exporting the PDF.
+5. Install Prometheus, MySQL exporter, Grafana, Loki and Alloy. Verify app, node and MySQL targets, test an alert rule and capture a `request_id` query in Loki.
+6. Branch protection requires a PR plus `test` and `gates`. A main merge builds and pushes an SHA image, deploys through SSM and smoke-tests `/readyz`. The `production` Environment requires a reviewer before a published SemVer release can promote its image and deploy. Record command output, links and screenshots in `REPORT.md` before exporting the PDF.
 
-Steps 4 to 6 are deployment tasks, not claims of a completed run. The example Secret manifest is a schema only; do not apply it with placeholder values. The app must start with `DB_CREATE_SCHEMA=false` after the admin migration, so `app_rw` needs DML only.
+The example Secret manifest is a schema only; do not apply it with placeholder values. The app must start with `DB_CREATE_SCHEMA=false` after the admin migration, so `app_rw` needs DML only.
 
 ## Operations
 
@@ -43,4 +43,4 @@ When the app is down: run `kubectl get pods,svc,ingress,hpa,pvc -n dv-mandey-mic
 
 MySQL backup scripts are in `ops/`. The CronJob runs at `31 5 * * *` UTC and uploads to S3 via the instance role. Before restoring, record the latest object key, download the dump to a controlled environment, run `ops/restore.sh`, and verify the expected row count. Capture a before/after record for the report.
 
-Demo video: pending user recording after the platform is live. Final report PDF: [draft](outputs/DevOps-final-report-draft.pdf).
+Demo video: pending user recording. Report PDF: [draft](outputs/DevOps-final-report-draft.pdf). The report records remaining rubric gaps explicitly, including the full worker failure drill and eight merged PRs over time.
