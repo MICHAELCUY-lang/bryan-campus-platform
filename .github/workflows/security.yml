@@ -31,14 +31,14 @@ jobs:
       - run: python ops/password_policy_check.py
       - run: pip-audit -r requirements.txt
       - run: docker build --tag podcast-app:ci .
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: podcast-app:ci
           scan-type: image
           scanners: vuln,secret,config
           severity: HIGH,CRITICAL
           exit-code: '1'
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
           scan-ref: .
