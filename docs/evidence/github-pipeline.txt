@@ -38,3 +38,24 @@ https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/3
 https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/4
 https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49229671533
 https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49229879732
+
+Verified again 16 December 2026:
+PR #5 finalized the report and evidence; PR #6 completed the public Grafana
+dashboard route and 10-panel operations dashboard. PR #7 added deployed
+version/source-SHA metadata to /info, and PR #8 added tested MySQL app
+password rotation. Each PR merged only after both protected checks, test
+and gates, reported success. PR #9 contains the final report refresh and PDF.
+
+Main deployment after PR #6 succeeded in run 49820018276. Main deployment
+after PR #7 succeeded in run 49821358739. Its public /info returned SHA
+fb0fe8b44fd9293966d531c057bf9c3001592533; public /readyz returned
+HTTP 200. Main deployment after PR #8 succeeded in run 49822492910.
+
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/5
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/6
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/7
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/8
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/9
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49820018276
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49821358739
+https://github.com/MICHAELCUY-lang/bryan-campus-platform/actions/runs/49822492910

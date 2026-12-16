@@ -45,4 +45,4 @@ MySQL backup scripts are in `ops/`. The CronJob runs at `31 5 * * *` UTC and upl
 
 To rotate the application's MySQL password during an active Learner Lab session, run `python ops/rotate_app_password.py` from the repository root. The script stages a new SecureString, retains the old MySQL password during the Kubernetes Secret update and app rollout, checks public database readiness, then discards the old password. It restores the previous SSM value and restarts the app if the rollout fails. Keep the local AWS CLI credentials outside this repository.
 
-Demo video: pending user recording; use the [demo and defence guide](docs/demo-guide.md). Report PDF: [DevOps final report](outputs/DevOps-final-report.pdf). The report records remaining rubric gaps explicitly, including the full worker failure drill and eight merged PRs over time.
+Demo video: pending user recording; use the [demo and defence guide](docs/demo-guide.md). Report PDF: [DevOps final report](outputs/DevOps-final-report.pdf). The report records remaining rubric limits explicitly, including the full worker failure drill, the short time span of eight merged PRs, and teardown after the demo.

@@ -8,7 +8,7 @@ Student ID S26078853
 
 Repository https://github.com/MICHAELCUY-lang/bryan-campus-platform
 
-Approved release deployment verified: ECR image `v1.0.1` from main commit `28920f4b923519940a354923fa63f84193cf4349`. Later main code merges can deploy a newer SHA image. GitHub releases v0.1.0, v0.2.0, v1.0.0 and v1.0.1 are published. Merged PRs: https://github.com/MICHAELCUY-lang/bryan-campus-platform/pull/2, /pull/3 and /pull/4.
+Approved release deployment verified: ECR image `v1.0.1` from main commit `28920f4b923519940a354923fa63f84193cf4349`. Later main merges deployed newer SHA images. GitHub releases v0.1.0, v0.2.0, v1.0.0 and v1.0.1 are published. The protected workflow includes PRs #2 through #9; their review pages and required checks remain available in GitHub.
 
 Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
@@ -51,7 +51,7 @@ The local Docker image includes an HTTP health check. MySQL backup and restore s
 
 Template source https://github.com/weeebdev-edu/css4003-final-project at commit 8d2f9d69b56be7757c4ef9e8d60e8b980e6f7dea.
 
-Issue #1 and PRs #2, #3 and #4 tracked the variant, operations and a CI fix. All three were merged after `test` and `gates` passed. Branch protection requires a PR, both checks and resolved conversations on `main`. Gitleaks passed. Four SemVer Releases and CHANGELOG.md exist. The rubric's eight merged PRs over time are not yet met; the work was completed in one short period.
+Issue #1 and PRs #2 through #9 track the variant, operations, CI reliability, report, Grafana dashboard, release metadata, MySQL password rotation and final submission evidence. All eight were merged after `test` and `gates` passed. Branch protection requires a PR, both checks and resolved conversations on `main`. Gitleaks passed. Four SemVer Releases and CHANGELOG.md exist. The eight PRs were merged across 14-16 December; this is a short span for the rubric's "over time" wording.
 
 ## 4 Cloud and network
 
@@ -79,7 +79,7 @@ Evidence compose.yaml, app/sql, tests/test_app.py and docs/evidence/local-tests.
 
 ## 8 Secret management
 
-Six application secrets were generated in SSM SecureString and synced to a Kubernetes Secret by `ops/setup_secrets.py`. A short-lived ECR registry token was synced into an imagePullSecret. Instance roles supply AWS permissions to nodes; no static AWS keys were placed in pods. The Grafana admin credential was rotated in SSM, the Kubernetes Secret and Grafana's database; authenticated dashboard search succeeded afterward. Image history review remains pending. GitHub gitleaks scan passed on PR #2.
+Six application secrets were generated in SSM SecureString and synced to a Kubernetes Secret by `ops/setup_secrets.py`. A short-lived ECR registry token was synced into an imagePullSecret. Instance roles supply AWS permissions to nodes; no static AWS keys were placed in pods. The Grafana admin credential was rotated in SSM, the Kubernetes Secret and Grafana's database; authenticated dashboard search succeeded afterward. On 16 December, the MySQL `app_rw` password was rotated through SSM with MySQL dual-password rollover, Kubernetes Secret sync, application restart, public database readiness check and old-password removal. See `docs/evidence/cloud-secret-rotation.txt`. Image history review remains pending. GitHub gitleaks passed on protected PRs.
 
 Evidence .gitignore and app/config.py. Secret values are omitted from this report and evidence files.
 
@@ -103,7 +103,7 @@ Evidence app/logs.py, app/main.py and `docs/evidence/cloud-observability.txt`.
 
 ## 12 CI and CD
 
-The template workflow .github/workflows/ci.yml contains lint, formatter and pytest checks. `security-gates` passed gitleaks, dependency audit, password policy, Docker build and Trivy on protected PRs. The first Trivy run blocked PR #2; the corrected run passed after IMDSv2 and read-only app root fixes plus documented lab exceptions. On main merge, `build-publish-deploy` authenticated with temporary Learner Lab credentials stored in GitHub Secrets, built and pushed an immutable SHA image to ECR, rolled out through SSM and passed public `/readyz` smoke tests. Run 49229068696 installed a healthy image but its single runner smoke attempt timed out; PR #4 added bounded retries and run 49229671533 passed. Release `v1.0.1` then waited for the required reviewer in the `production` Environment; after approval, run 49229879732 promoted the SemVer ECR tag, deployed it and passed smoke verification. The temporary credentials must be renewed each lab session. Rollback was exercised through `kubectl rollout undo` and restoration of the SHA image.
+CI runs lint, formatting, nine tests, gitleaks, dependency audit, password policy, Docker build and Trivy. Its first Trivy failure blocked PR #2; IMDSv2, read-only app root and documented lab exceptions resolved it. Protected merges build SHA-tagged ECR images, roll out through SSM and smoke-test public `/readyz`; PR #4 added retries after an initial runner timeout. Approved release run 49229879732 promoted and deployed `v1.0.1` after the production reviewer approved it. PR #7 and #8 deployment runs 49821358739 and 49822492910 passed. After PR #8, `/info` reported running SHA `27bdca53012098cb25a75998315f70f9fe717d54`, and `/readyz` returned database and storage true. Temporary Learner Lab credentials must be renewed each session. Rollback was exercised through `kubectl rollout undo` and SHA image restoration. See `docs/evidence/github-pipeline.txt` for links.
 
 ## 13 Infrastructure as code
 
@@ -125,4 +125,3 @@ The most difficult issue was Learner Lab's explicit denial of an S3 Object Lock 
 
 Assignment final-project devops.pdf. Rubric final-project-rubric devops.pdf. Structure follows final-project-report-template.pdf from the instructor's shared Drive folder.
 
-https://drive.google.com/drive/folders/1l-OtNJOlF2n2F6_b2VWnPHBq6JCzjGD0
