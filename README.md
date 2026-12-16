@@ -2,7 +2,7 @@
 
 CSS4003 DevOps 2 final project for Michael Bryan Mandey (S26078853). The source is the instructor's [FastAPI template](https://github.com/weeebdev-edu/css4003-final-project). The personal variant uses AWS Learner Lab, MySQL, two-node k3s and Loki/Alloy. See [REPORT.md](REPORT.md) for the complete variant table and evidence status.
 
-The AWS Learner Lab deployment, S3 backup and restore, Prometheus alerts, Grafana dashboard, Loki request trace, HPA scaling, rollback and GitHub Actions deployment are evidenced in `docs/evidence/`. The public app was last verified at `http://52.23.188.222/readyz` on 14 December 2026; its IP can change when the lab restarts.
+The AWS Learner Lab deployment, S3 backup and restore, Prometheus alerts, Grafana dashboard, Loki request trace, HPA scaling, rollback and GitHub Actions deployment are evidenced in `docs/evidence/`. The public app was last verified at `http://3.94.82.181/readyz` on 16 December 2026; its IP can change when the lab restarts. The Grafana login was verified at `http://3.94.82.181/grafana/` with the administrator password held in SSM Parameter Store.
 
 ```mermaid
 flowchart LR
@@ -43,4 +43,4 @@ When the app is down: run `kubectl get pods,svc,ingress,hpa,pvc -n dv-mandey-mic
 
 MySQL backup scripts are in `ops/`. The CronJob runs at `31 5 * * *` UTC and uploads to S3 via the instance role. Before restoring, record the latest object key, download the dump to a controlled environment, run `ops/restore.sh`, and verify the expected row count. Capture a before/after record for the report.
 
-Demo video: pending user recording. Report PDF: [DevOps final report](outputs/DevOps-final-report.pdf). The report records remaining rubric gaps explicitly, including the full worker failure drill and eight merged PRs over time.
+Demo video: pending user recording; use the [demo and defence guide](docs/demo-guide.md). Report PDF: [DevOps final report](outputs/DevOps-final-report.pdf). The report records remaining rubric gaps explicitly, including the full worker failure drill and eight merged PRs over time.

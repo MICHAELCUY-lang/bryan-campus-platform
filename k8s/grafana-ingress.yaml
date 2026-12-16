@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dv-mandey-michaelbrya-1364-grafana
+  namespace: monitoring
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /grafana
+            pathType: Prefix
+            backend:
+              service:
+                name: podcast-grafana
+                port:
+                  number: 80

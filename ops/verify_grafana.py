@@ -15,7 +15,7 @@ def main() -> None:
         f"password=$(aws ssm get-parameter --region us-east-1 --name /{PREFIX}/grafana-admin "
         "--with-decryption --query Parameter.Value --output text)",
         "service_ip=$(kubectl -n monitoring get svc podcast-grafana -o jsonpath='{.spec.clusterIP}')",
-        'curl -fsS -u "admin:$password" "http://$service_ip/api/search?query=Podcast"',
+        'curl -fsS -u "admin:$password" "http://$service_ip/grafana/api/dashboards/uid/podcast-operations"',
         "unset password",
     ]
     ssm = boto3.client("ssm", region_name="us-east-1")
@@ -29,8 +29,8 @@ def main() -> None:
             if result["Status"] != "Success":
                 print(result["StandardErrorContent"][-500:])
                 raise SystemExit(1)
-            items = json.loads(result["StandardOutputContent"])
-            print([(item["title"], item["uid"]) for item in items])
+            dashboard = json.loads(result["StandardOutputContent"])["dashboard"]
+            print(f"title={dashboard['title']} uid={dashboard['uid']} panels={len(dashboard['panels'])}")
             return
     raise SystemExit("Grafana verification timed out")
 

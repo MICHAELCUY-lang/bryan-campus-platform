@@ -33,8 +33,38 @@
       "targets": [{"expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})", "refId": "A"}]
     },
     {
-      "id": 5, "type": "logs", "title": "Application request logs",
-      "gridPos": {"x": 0, "y": 16, "w": 24, "h": 9},
+      "id": 5, "type": "timeseries", "title": "Application pod restarts (1h)",
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "datasource": "Prometheus",
+      "targets": [{"expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"dv-mandey-michaelbrya-1364\",pod=~\".*-app-.*\"}[1h]))", "refId": "A"}]
+    },
+    {
+      "id": 10, "type": "stat", "title": "Application pods ready",
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "datasource": "Prometheus",
+      "targets": [{"expr": "sum(kube_pod_status_ready{namespace=\"dv-mandey-michaelbrya-1364\",condition=\"true\",pod=~\".*-app-.*\"})", "refId": "A"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Node CPU used (%)",
+      "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8},
+      "datasource": "Prometheus",
+      "targets": [{"expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))", "refId": "A"}]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Node memory used (%)",
+      "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8},
+      "datasource": "Prometheus",
+      "targets": [{"expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)", "refId": "A"}]
+    },
+    {
+      "id": 8, "type": "stat", "title": "MySQL exporter health",
+      "gridPos": {"x": 0, "y": 32, "w": 12, "h": 8},
+      "datasource": "Prometheus",
+      "targets": [{"expr": "mysql_up", "refId": "A"}]
+    },
+    {
+      "id": 9, "type": "logs", "title": "Application request logs",
+      "gridPos": {"x": 0, "y": 40, "w": 24, "h": 9},
       "datasource": "Loki",
       "targets": [{"expr": "{namespace=\"dv-mandey-michaelbrya-1364\"} |= \"request_id\"", "refId": "A"}]
     }

@@ -1,6 +1,6 @@
 # CSS4003 DevOps 2 Final Project Report
 
-Updated 14 December 2026. This report records evidence verified in AWS Learner Lab on 13-14 December.
+Updated 16 December 2026. This report records evidence verified in AWS Learner Lab on 13-16 December.
 
 Student Michael Bryan Mandey
 
@@ -12,7 +12,7 @@ Approved release deployment verified: ECR image `v1.0.1` from main commit `28920
 
 Cloud track: AWS Learner Lab, account 470415945184, region us-east-1. Network, two-node k3s, MySQL, app, Prometheus, Loki, Alloy and Grafana were applied on 13-14 December 2026.
 
-Demo video pending student recording. Public deployment URL verified on 14 December: http://52.23.188.222. The address can change after a lab restart.
+Demo video pending student recording. Public deployment URL verified on 16 December: http://3.94.82.181. Grafana login: http://3.94.82.181/grafana/. The address can change after a lab restart.
 
 ## 0 My variant
 
@@ -93,7 +93,7 @@ Evidence docs/evidence/local-tests.txt, docs/evidence/local-lint.txt and docs/ev
 
 ## 10 Monitoring
 
-Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. The MySQL exporter returned `mysql_up 1` and Prometheus queried the same value. On 14 December the three variant alert rules were applied and the API showed all three healthy and inactive. A temporary lab drill rule fired with value 1, then was removed; the alerts API returned an empty list after restoration. Grafana chart 10.5.15 and the Podcast Episodes Operations dashboard were installed; its API search returned the dashboard UID. Evidence: `docs/evidence/cloud-observability.txt`.
+Prometheus chart 31.2.0 was installed in `monitoring`. Its target API showed both application replicas and both nodes `up` on 13 December. The MySQL exporter returned `mysql_up 1` and Prometheus queried the same value. On 14 December the three variant alert rules were applied and the API showed all three healthy and inactive. A temporary lab drill rule fired with value 1, then was removed; the alerts API returned an empty list after restoration. Grafana chart 10.5.15 and the Podcast Episodes Operations dashboard were installed. On 16 December the dashboard was expanded to 10 panels covering RED, pods/restarts, node CPU/memory, MySQL health and Loki request logs. Authenticated API verification returned all 10 panels, and the public `/grafana/login` page returned 200. Evidence: `docs/evidence/cloud-observability.txt`.
 
 ## 11 Logging
 
