@@ -7,6 +7,7 @@ data:
   APP_NAME: Podcast episodes
   APP_OWNER: Michael Bryan Mandey (S26078853)
   APP_VERSION: "1.0.0"
+  GIT_SHA: ""
   STORAGE_BACKEND: s3
   BUCKET: dv-mandey-michaelbrya-1364-backups
   LOG_LEVEL: INFO
