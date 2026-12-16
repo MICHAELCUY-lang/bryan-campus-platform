@@ -1,0 +1,40 @@
+16 December 2026 — AWS Learner Lab, us-east-1, account 470415945184
+
+The production stack was kept running for the student's later video.
+For Terraform lifecycle proof, the same Terraform files were copied to
+an ignored local working directory, with a distinct resource prefix
+dv-mandey-michaelbrya-1364-cycle. The test kept the personal VPC CIDR
+10.137.0.0/16, two t3.medium k3s VMs, NAT, ECR, S3 and 30-day lifecycle.
+It used separate local state and did not modify production state.
+
+terraform init: success, AWS provider 5.100.0
+terraform plan -refresh=false -out=cycle.tfplan:
+  Plan: 24 to add, 0 to change, 0 to destroy.
+terraform apply cycle.tfplan:
+  AWS created the resources, but Learner Lab explicitly denied the S3
+  GetBucketObjectLockConfiguration read, so Terraform exited nonzero.
+  The bucket was confirmed with S3 HeadBucket. Its tainted state was
+  untainted only after that check.
+terraform apply -refresh=false:
+  Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+terraform plan -refresh=false:
+  No changes. Your infrastructure matches the configuration.
+
+The temporary VPC was vpc-072c5a53efe321620. Its server and agent VMs
+were i-0137f2e1a7cf22492 and i-02c3ba0c302e49f9c. kubectl get nodes
+on the temporary server showed podcast-server and podcast-agent both Ready.
+
+terraform plan -destroy -refresh=false -out=destroy.tfplan:
+  Plan: 0 to add, 0 to change, 24 to destroy.
+terraform apply destroy.tfplan:
+  Apply complete! Resources: 0 added, 0 changed, 24 destroyed.
+
+After destroy, terraform state list was empty. AWS APIs showed both test
+instances terminated, the VPC absent (InvalidVpcID.NotFound), S3 bucket
+absent (404), ECR repository absent (RepositoryNotFoundException), and
+SSM placeholder absent (ParameterNotFound). The production app remained
+HTTP 200 with db=true and storage=true.
+
+The original production stack is intentionally live for the video. Its
+normal-refresh Terraform plan is still blocked by the Learner Lab S3
+Object Lock read, so -refresh=false is required for that account.
