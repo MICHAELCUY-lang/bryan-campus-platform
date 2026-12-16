@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--tag", default="9c863cb")
     args = parser.parse_args()
     manifests = {
-        "base": ["namespace.yaml", "configmap.yaml"],
+        "base": ["namespace.yaml", "configmap.yaml", "traefik-ha.yaml"],
         "mysql": ["mysql.yaml"],
         "app": ["deployment.yaml", "service.yaml", "ingress.yaml", "hpa.yaml", "backup-cronjob.yaml"],
     }[args.phase]

@@ -22,7 +22,7 @@ def main() -> None:
     DEST.parent.mkdir(exist_ok=True)
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(name="ReportTitle", parent=styles["Title"], fontSize=18, leading=22, spaceAfter=12))
-    styles.add(ParagraphStyle(name="ReportBody", parent=styles["BodyText"], fontSize=9, leading=13, spaceAfter=5))
+    styles.add(ParagraphStyle(name="ReportBody", parent=styles["BodyText"], fontSize=9, leading=13, spaceAfter=4))
     styles.add(ParagraphStyle(name="ReportCell", parent=styles["BodyText"], fontSize=7, leading=10))
     styles.add(ParagraphStyle(name="ReportFooter", parent=styles["Normal"], alignment=TA_CENTER, fontSize=8))
     flow = []
@@ -64,7 +64,7 @@ def main() -> None:
             flow.append(Paragraph(plain(line[2:]), styles["ReportTitle"]))
             flow.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#34566b")))
         elif line.startswith("## "):
-            flow.append(Spacer(1, 6))
+            flow.append(Spacer(1, 5))
             flow.append(Paragraph(plain(line[3:]), styles["Heading2"]))
         else:
             flow.append(Paragraph(plain(line), styles["ReportBody"]))

@@ -1,0 +1,34 @@
+16 December 2026 — AWS Learner Lab, us-east-1
+
+The two-node k3s cluster has podcast-server (public control plane) and
+podcast-agent (private worker). MySQL runs on the agent with a local PVC.
+The node-failure drill therefore drained podcast-server, leaving the DB
+on the agent. The command used kubectl cordon podcast-server followed by
+kubectl drain podcast-server --ignore-daemonsets --delete-emptydir-data
+--force --timeout=180s, and uncordoned it in a shell EXIT trap.
+
+First full drain, SSM command ddb80dce-49d6-4d35-b2c4-c4dbe31c8c1a:
+  node/podcast-server drained
+  app pod evicted and rescheduled to podcast-agent
+  public /readyz with db=true: 15 successes, 6 transient failures
+  node uncordoned; app, Traefik and Grafana rollouts completed
+
+The failures occurred while the sole Traefik pod was moving. I applied
+k8s/traefik-ha.yaml as a k3s HelmChartConfig: two Traefik replicas with
+topology spread across the two nodes. Both pods became Ready, one on
+podcast-server and one on podcast-agent.
+
+Second full drain, SSM command 1fc78aee-df97-4bdb-b51c-518c46f7036f:
+  node/podcast-server drained
+  two app pods Ready on podcast-agent during the drain
+  public /readyz with db=true: 26 successes, 0 failures
+  node uncordoned; app, Traefik and Grafana rollouts completed
+  both nodes Ready afterward
+
+Public /readyz and /grafana/login were rechecked after recovery:
+  /readyz HTTP 200, db=true, storage=true
+  /grafana/login HTTP 200
+
+This proves application availability during a full drain of the server
+node. It does not establish MySQL failover: the single local MySQL PVC on
+podcast-agent remains a durability limit if that worker VM fails.
