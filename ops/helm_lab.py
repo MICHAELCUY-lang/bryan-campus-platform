@@ -30,6 +30,11 @@ def main() -> None:
     chart, version, namespace, release = CHARTS[args.component]
     filename = f"{args.component}-values.yaml"
     data = (ROOT / "deploy" / "k8s" / filename).read_bytes()
+    if args.component == "grafana":
+        ec2 = boto3.client("ec2", region_name="us-east-1")
+        instance = ec2.describe_instances(InstanceIds=[SERVER])["Reservations"][0]["Instances"][0]
+        public_ip = instance["PublicIpAddress"]
+        data = data.replace(b"REPLACE_PUBLIC_IP", public_ip.encode())
     bucket = f"{PREFIX}-backups"
     key = f"deploy/helm/{filename}"
     boto3.client("s3", region_name="us-east-1").put_object(

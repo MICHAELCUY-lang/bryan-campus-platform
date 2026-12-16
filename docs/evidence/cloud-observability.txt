@@ -65,3 +65,13 @@ replacement appeared on podcast-server. The worker was uncordoned and public
 /readyz returned 200. MySQL stayed on the worker, so this tests application
 rescheduling while the worker is cordoned; it is not proof of complete worker
 VM failure tolerance.
+
+16 December 2026: after Learner Lab resumed, the server public IP changed to
+3.94.82.181 and public /readyz again returned 200 with db/storage true.
+Grafana chart was upgraded to revision 2 with /grafana/ subpath, and its
+Ingress was applied. Public GET /grafana/ redirected to /grafana/login;
+GET /grafana/login returned 200. The dashboard ConfigMap was reloaded.
+Authenticated Grafana API returned Podcast Episodes Operations with 10
+panels: RED metrics, node readiness, application pods/restarts, node
+CPU/memory, MySQL health and Loki request logs. The admin password remains
+in SSM SecureString and was not printed during verification.
